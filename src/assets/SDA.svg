@@ -1,0 +1,62 @@
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Plano General" clip-path="url(#clip0_1_2)">
+<rect width="1920" height="1080" fill="white"/>
+<rect id="Estacionamiento" width="1920" height="1080" fill="#FFFFFF"/>
+<rect id="Salon de asambleas" x="294.5" y="248.5" width="1330" height="582" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Vestibulo principal" x="470" y="249" width="985" height="162" fill="#D9D9D9"/>
+<rect id="Vestibulo Norte" x="1419" y="372" width="203" height="372" fill="#D9D9D9"/>
+<rect id="Vestibulo Sur" x="296" y="370" width="201" height="373" fill="#D9D9D9"/>
+<path id="Cuarto electrico" d="M1510.5 308.5V370.5H1480.5V308.5H1510.5Z" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<path id="Primeros Auxilios" d="M1480.5 307.5V353.5H1445.5V307.5H1480.5Z" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Comedor" x="410.5" y="248.5" width="58" height="122" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Bano_hombres" x="467.5" y="248.5" width="125" height="60" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Banos_mujeres" x="1388.5" y="248.5" width="125" height="60" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Bodega 2" x="467.5" y="308.5" width="65" height="49" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Oficina 2" x="533.5" y="308.5" width="59" height="49" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Amas de Llaves" x="1388.5" y="308.5" width="57" height="45" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Plataforma" x="498.5" y="723.5" width="922" height="107" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Portico principal" x="595.5" y="197.5" width="790" height="48" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Patio Mesas" x="595.5" y="28.5" width="790" height="169" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Jardinera trasera" x="294.5" y="829.5" width="1330" height="48" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Auditorio" x="498.5" y="412.5" width="922" height="312" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<path id="Acomodadores" d="M1420.5 412.5V496.5H1287.5V412.5H1420.5Z" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<path id="Suministros" d="M1289.5 412.5V496.5H1156.5V412.5H1289.5Z" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Hospedaje Julian" x="294.5" y="744.5" width="204" height="86" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Lavadero Norte" x="1420.5" y="787.5" width="204" height="43" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Salon de clases" x="1420.5" y="744.5" width="204" height="43" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Objetos perdidos" x="498.5" y="412.5" width="187" height="84" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<path id="Bodega 3" d="M779.5 412.5V496.5H684.5V412.5H779.5Z" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Cocina exterior" x="294.5" y="248.5" width="58" height="122" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Cocina interior" x="352.5" y="248.5" width="58" height="122" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Traila 1" x="294.5" y="47.5" width="58" height="122" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Traila 2" x="383.5" y="47.5" width="58" height="122" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Hospedaje 3" x="1566.5" y="248.5" width="58" height="122" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Bautismo" x="1669.5" y="197.5" width="58" height="122" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Hospedaje 2" x="1510.5" y="248.5" width="58" height="122" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<path id="Bebederos Sur" d="M511.5 342.5V357.5H467.5V342.5H511.5Z" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<path id="Bebederos Norte" d="M1445.5 338.5V353.5H1411.5V338.5H1445.5Z" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Portico Sur 1" x="270.5" y="438.5" width="24" height="82" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Portico Sur 2" x="270.5" y="588.5" width="24" height="82" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Portico Norte 1" x="1625.5" y="441.5" width="24" height="82" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Portico Norte 2" x="1625.5" y="591.5" width="24" height="82" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Hospedaje Instructor 1" x="1451.5" y="100.5" width="87" height="97" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Hospedaje Instructor 2" x="1537.5" y="100.5" width="87" height="97" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Planta de Emergencia" x="1800.5" y="272.5" width="87" height="97" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Cuarto de Bombas" x="1800.5" y="412.5" width="87" height="97" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Bodega Literatura" x="1800.5" y="591.5" width="87" height="97" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Bodega Mantenimiento" x="1800.5" y="687.5" width="87" height="97" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Caseta 3" x="137.5" y="28.5" width="61" height="63" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Banos_Caseta" x="137.5" y="995.5" width="61" height="63" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Caseta 1" x="297.5" y="995.5" width="61" height="63" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Caseta 2" x="1627.5" y="995.5" width="61" height="63" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Lavanderia" x="55.5" y="134.5" width="61" height="63" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Bodega Jardineria" x="115.5" y="134.5" width="61" height="63" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Caseta 4" x="1768.5" y="28.5" width="61" height="63" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+<rect id="Salon_del_Reino" x="13.5" y="831.5" width="121" height="128" fill="#D9D9D9" stroke="black" stroke-width="3"/>
+</g>
+<defs>
+<clipPath id="clip0_1_2">
+<rect width="1920" height="1080" fill="white"/>
+</clipPath>
+</defs>
+</svg>
