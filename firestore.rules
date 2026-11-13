@@ -1,29 +1,70 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ─── Funciones auxiliares ───────────────────────────────────
     function autenticado() { return request.auth != null; }
+
+    // Primero intenta Custom Claims (request.auth.token.rol),
+    // si no existe, cae al documento en /usuarios/{uid}.
     function esAdmin() {
-      return autenticado() &&
-        exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)) &&
-        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'administrador';
+      return autenticado() && (
+        request.auth.token.rol == 'administrador' ||
+        (
+          exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'administrador'
+        )
+      );
     }
 
+    // ─── Zonas ─────────────────────────────────────────────────
     match /zonas/{zonaId} {
       allow read: if autenticado();
       allow write: if esAdmin();
     }
+
+    // ─── Dispositivos ──────────────────────────────────────────
     match /dispositivos/{dispositivoId} {
-      allow read, update: if autenticado();
+      allow read: if autenticado();
       allow create, delete: if esAdmin();
+
+      // Técnicos solo pueden actualizar campos operativos;
+      // admin puede actualizar cualquier campo.
+      allow update: if esAdmin() || (
+        autenticado() &&
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['estadoActual', 'caracteristicas', 'actualizadoEn', 'fotoUrl'])
+      );
+
+      // Sub-colección: reportes de mantenimiento
       match /reportes/{reporteId} {
-        allow read, write: if autenticado();
+        allow read: if autenticado();
+        allow create: if autenticado();
+        // Solo el técnico que creó el reporte o un admin puede editarlo
+        allow update: if esAdmin() || (
+          autenticado() &&
+          resource.data.tecnicoUid == request.auth.uid
+        );
+        allow delete: if esAdmin();
       }
     }
+
+    // ─── Análisis de riesgos (DC-83) ───────────────────────────
     match /analisis_riesgos/{analisisId} {
-      allow read, write: if autenticado();
-    }
-    match /usuarios/{uid} {
       allow read: if autenticado();
+      allow create: if autenticado()
+                    && request.resource.data.titulo is string
+                    && request.resource.data.titulo.size() > 0
+                    && request.resource.data.titulo.size() <= 200;
+      allow update: if autenticado();
+      allow delete: if esAdmin();
+    }
+
+    // ─── Usuarios ──────────────────────────────────────────────
+    // Solo el propio usuario o un admin puede leer un perfil.
+    // Solo un admin puede modificar roles.
+    match /usuarios/{uid} {
+      allow read: if request.auth.uid == uid || esAdmin();
       allow write: if esAdmin();
     }
   }

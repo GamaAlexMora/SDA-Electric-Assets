@@ -4,6 +4,15 @@ import { X, Download, Loader2 } from 'lucide-react';
 export default function RiskAnalysisPreviewModal({ document, onClose }) {
   const [isDownloading, setIsDownloading] = useState(false);
 
+  // Sanitización de URL: solo permitir dominios oficiales de Firebase Storage o URLs blob seguras
+  const isValidPdfUrl = Boolean(
+    document?.fileUrl &&
+    (
+      document.fileUrl.startsWith("https://firebasestorage.googleapis.com/") ||
+      document.fileUrl.startsWith("blob:")
+    )
+  );
+
   const handleDownload = async () => {
     setIsDownloading(true);
     try {
@@ -67,15 +76,22 @@ export default function RiskAnalysisPreviewModal({ document, onClose }) {
           </div>
         </div>
 
-        {/* Visor de PDF (Iframe) */}
+        {/* Visor de PDF (Iframe Sanitizado y Aislado) */}
         <div style={{ flex: 1, position: 'relative', backgroundColor: '#e2e8f0' }}>
-          <iframe 
-            src={document.fileUrl} 
-            title={document.titulo}
-            width="100%" 
-            height="100%" 
-            style={{ border: 'none', backgroundColor: '#e2e8f0' }}
-          />
+          {isValidPdfUrl ? (
+            <iframe 
+              src={document.fileUrl} 
+              title={document.titulo || "Documento PDF"}
+              width="100%" 
+              height="100%" 
+              sandbox="allow-scripts allow-same-origin"
+              style={{ border: 'none', backgroundColor: '#e2e8f0' }}
+            />
+          ) : (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#b91c1c', fontWeight: '500' }}>
+              URL no permitida o insegura. Solo se permiten archivos oficiales de Firebase Storage.
+            </div>
+          )}
         </div>
 
       </div>

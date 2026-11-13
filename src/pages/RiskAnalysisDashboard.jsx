@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from 'react';
-import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
+import React, { useEffect, useState, useCallback } from 'react';
+import { collection, query, orderBy, onSnapshot, limit, startAfter, getDocs } from 'firebase/firestore';
 import { db } from '../firebase'; 
-import { Search, Plus, FileText, AlertCircle, ExternalLink } from 'lucide-react';
+import { Search, Plus, FileText, AlertCircle, ExternalLink, ChevronDown } from 'lucide-react';
+
+const PAGE_SIZE = 25;
 import RiskAnalysisUploadModal from "../components/RiskAnalysisUploadModal";
 import RiskAnalysisPreviewModal from "../components/RiskAnalysisPreviewModal";
 import RiskAnalysisDetailModal from "../components/RiskAnalysisDetailModal";
@@ -95,14 +97,24 @@ export default function RiskAnalysisDashboard() {
   const [isUploadPanelOpen, setIsUploadPanelOpen] = useState(false);
   const [selectedDocument, setSelectedDocument] = useState(null);
   const [selectedDocForDetail, setSelectedDocForDetail] = useState(null);
+  const [lastDoc, setLastDoc] = useState(null);
+  const [hasMore, setHasMore] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
 
+  // Carga inicial con listener en tiempo real (primeras PAGE_SIZE)
   useEffect(() => {
-    const q = query(collection(db, 'analisis_riesgos'), orderBy('uploadedAt', 'desc'));
+    const q = query(
+      collection(db, 'analisis_riesgos'),
+      orderBy('uploadedAt', 'desc'),
+      limit(PAGE_SIZE)
+    );
     
     const unsubscribe = onSnapshot(q, 
       (snapshot) => {
         const docs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
         setDocuments(docs);
+        setLastDoc(snapshot.docs[snapshot.docs.length - 1] || null);
+        setHasMore(snapshot.docs.length === PAGE_SIZE);
         setLoading(false);
       },
       (err) => {
@@ -114,6 +126,29 @@ export default function RiskAnalysisDashboard() {
 
     return () => unsubscribe();
   }, []);
+
+  // Cargar más documentos (paginación manual)
+  const loadMore = useCallback(async () => {
+    if (!lastDoc || loadingMore || !hasMore) return;
+    setLoadingMore(true);
+    try {
+      const nextQuery = query(
+        collection(db, 'analisis_riesgos'),
+        orderBy('uploadedAt', 'desc'),
+        startAfter(lastDoc),
+        limit(PAGE_SIZE)
+      );
+      const snapshot = await getDocs(nextQuery);
+      const newDocs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      setDocuments(prev => [...prev, ...newDocs]);
+      setLastDoc(snapshot.docs[snapshot.docs.length - 1] || null);
+      setHasMore(snapshot.docs.length === PAGE_SIZE);
+    } catch (err) {
+      console.error("Error al cargar más documentos:", err);
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [lastDoc, loadingMore, hasMore]);
 
   const filteredDocs = documents.filter(doc => 
     doc.titulo?.toLowerCase().includes(searchTerm.toLowerCase()) || 
@@ -209,6 +244,33 @@ export default function RiskAnalysisDashboard() {
                     onOpenPdf={(docItem) => setSelectedDocument(docItem)}
                   />
                 ))}
+              </div>
+            )}
+
+            {/* Botón cargar más */}
+            {hasMore && !searchTerm && (
+              <div style={{ textAlign: 'center', marginTop: '24px' }}>
+                <button
+                  onClick={loadMore}
+                  disabled={loadingMore}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    padding: '10px 24px',
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid #D6D3D1',
+                    borderRadius: '8px',
+                    color: '#334155',
+                    cursor: loadingMore ? 'not-allowed' : 'pointer',
+                    fontWeight: '600',
+                    fontSize: '14px',
+                    transition: 'all 0.15s ease'
+                  }}
+                >
+                  <ChevronDown size={16} />
+                  {loadingMore ? 'Cargando...' : 'Cargar más documentos'}
+                </button>
               </div>
             )}
           </div>

@@ -9,6 +9,7 @@ import {
   query,
   where,
   serverTimestamp,
+  limit,
 } from "firebase/firestore";
 import { db } from "../../firebase";
 import { ESTADO_DEFAULT } from "../../config/estados";
@@ -26,8 +27,9 @@ export async function getDispositivo(id) {
   return snap.exists() ? { id: snap.id, ...snap.data() } : null;
 }
 
-export async function getTodosLosDispositivos() {
-  const snap = await getDocs(dispositivosRef);
+export async function getTodosLosDispositivos(maxResults = 100) {
+  const q = query(dispositivosRef, limit(maxResults));
+  const snap = await getDocs(q);
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
 

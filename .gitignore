@@ -28,6 +28,9 @@ dist-ssr
 # Firebase local configuration
 .firebase/
 
+# Firebase Admin SDK service account key (NEVER commit)
+scripts/serviceAccountKey.json
+
 # Environment variables
 .env.*
 !.env.example
