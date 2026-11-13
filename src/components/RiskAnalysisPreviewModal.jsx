@@ -4,11 +4,12 @@ import { X, Download, Loader2 } from 'lucide-react';
 export default function RiskAnalysisPreviewModal({ document, onClose }) {
   const [isDownloading, setIsDownloading] = useState(false);
 
-  // Sanitización de URL: solo permitir dominios oficiales de Firebase Storage o URLs blob seguras
+  // Sanitización de URL: permitir dominios oficiales de Firebase Storage, Google Cloud Storage o URLs blob
   const isValidPdfUrl = Boolean(
     document?.fileUrl &&
     (
       document.fileUrl.startsWith("https://firebasestorage.googleapis.com/") ||
+      document.fileUrl.startsWith("https://storage.googleapis.com/") ||
       document.fileUrl.startsWith("blob:")
     )
   );
@@ -76,17 +77,36 @@ export default function RiskAnalysisPreviewModal({ document, onClose }) {
           </div>
         </div>
 
-        {/* Visor de PDF (Iframe Sanitizado y Aislado) */}
+        {/* Visor de PDF */}
         <div style={{ flex: 1, position: 'relative', backgroundColor: '#e2e8f0' }}>
           {isValidPdfUrl ? (
-            <iframe 
-              src={document.fileUrl} 
-              title={document.titulo || "Documento PDF"}
-              width="100%" 
-              height="100%" 
-              sandbox="allow-scripts allow-same-origin"
+            <object
+              data={document.fileUrl}
+              type="application/pdf"
+              width="100%"
+              height="100%"
               style={{ border: 'none', backgroundColor: '#e2e8f0' }}
-            />
+            >
+              <iframe 
+                src={`https://docs.google.com/viewer?url=${encodeURIComponent(document.fileUrl)}&embedded=true`} 
+                title={document.titulo || "Documento PDF"}
+                width="100%" 
+                height="100%" 
+                style={{ border: 'none', backgroundColor: '#e2e8f0' }}
+              >
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: '12px' }}>
+                  <p style={{ color: '#334155' }}>Tu navegador no soporta la previsualización directa de este PDF.</p>
+                  <a 
+                    href={document.fileUrl} 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    style={{ color: '#0F766E', fontWeight: 'bold' }}
+                  >
+                    Abrir PDF en pestaña nueva
+                  </a>
+                </div>
+              </iframe>
+            </object>
           ) : (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#b91c1c', fontWeight: '500' }}>
               URL no permitida o insegura. Solo se permiten archivos oficiales de Firebase Storage.
