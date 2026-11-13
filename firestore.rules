@@ -19,6 +19,9 @@ service cloud.firestore {
         allow read, write: if autenticado();
       }
     }
+    match /analisis_riesgos/{analisisId} {
+      allow read, write: if autenticado();
+    }
     match /usuarios/{uid} {
       allow read: if autenticado();
       allow write: if esAdmin();

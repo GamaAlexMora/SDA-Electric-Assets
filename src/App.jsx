@@ -6,6 +6,7 @@ import Login from "./pages/Login";
 import MapView from "./pages/mapa";
 import ListView from "./pages/ListView";
 import DeviceDetail from "./pages/DeviceDetail";
+import RiskAnalysisDashboard from "./pages/RiskAnalysisDashboard";
 
 // React Router reutiliza la misma instancia de DeviceDetail cuando solo
 // cambia :id (misma ruta) — forzamos un remount por dispositivo con `key`
@@ -31,6 +32,7 @@ function App() {
           >
             <Route path="/" element={<MapView />} />
             <Route path="/lista" element={<ListView />} />
+            <Route path="/riesgos" element={<RiskAnalysisDashboard />} />
             <Route path="/dispositivo/:id" element={<DeviceDetailRoute />} />
           </Route>
         </Routes>

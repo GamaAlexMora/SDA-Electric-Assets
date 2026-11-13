@@ -6,6 +6,66 @@ import { TIPO_LABELS } from "../config/deviceSchemas";
 import { ESTADOS } from "../config/estados";
 import { theme } from "../config/theme";
 
+function DispositivoCard({ dispositivo }) {
+  const [isHovered, setIsHovered] = useState(false);
+  const estado = ESTADOS[dispositivo.estadoActual];
+
+  return (
+    <li>
+      <Link
+        to={`/dispositivo/${dispositivo.id}`}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          padding: "12px 16px",
+          backgroundColor: isHovered ? "#F0FDFA" : theme.surface,
+          border: `1px solid ${isHovered ? "#0F766E" : theme.border}`,
+          borderRadius: "8px",
+          textDecoration: "none",
+          color: "inherit",
+          cursor: "pointer",
+          boxShadow: isHovered
+            ? "0 4px 12px -2px rgba(15, 118, 110, 0.15)"
+            : "0 1px 2px rgba(15, 23, 42, 0.04)",
+          transform: isHovered ? "translateY(-1px)" : "none",
+          transition: "all 0.18s ease-in-out",
+        }}
+      >
+        <span style={{ color: theme.textPrimary }}>
+          {dispositivo.nombre}{" "}
+          <span style={{ color: theme.textSecondary, fontSize: 13 }}>
+            · {TIPO_LABELS[dispositivo.tipo]}
+          </span>
+        </span>
+        <span
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 6,
+            color: estado?.color,
+            fontWeight: 700,
+            fontSize: 13,
+          }}
+        >
+          <span
+            style={{
+              width: 8,
+              height: 8,
+              borderRadius: "50%",
+              background: estado?.color,
+              display: "inline-block",
+            }}
+          />
+          {estado?.label}
+        </span>
+      </Link>
+    </li>
+  );
+}
+
 export default function ListView() {
   const [zonas, setZonas] = useState([]);
   const [dispositivos, setDispositivos] = useState([]);
@@ -85,56 +145,9 @@ export default function ListView() {
             {nombrePorZona.get(zonaId) ?? zonaId}
           </h2>
           <ul style={{ listStyle: "none", padding: 0, display: "flex", flexDirection: "column", gap: 8, margin: 0 }}>
-            {porZona.get(zonaId).map((dispositivo) => {
-              const estado = ESTADOS[dispositivo.estadoActual];
-              return (
-                <li key={dispositivo.id}>
-                  <Link
-                    to={`/dispositivo/${dispositivo.id}`}
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      padding: "12px 16px",
-                      background: theme.surface,
-                      border: `1px solid ${theme.border}`,
-                      borderRadius: 8,
-                      textDecoration: "none",
-                      color: "inherit",
-                      boxShadow: "0 1px 2px rgba(15, 23, 42, 0.04)",
-                    }}
-                  >
-                    <span style={{ color: theme.textPrimary }}>
-                      {dispositivo.nombre}{" "}
-                      <span style={{ color: theme.textSecondary, fontSize: 13 }}>
-                        · {TIPO_LABELS[dispositivo.tipo]}
-                      </span>
-                    </span>
-                    <span
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 6,
-                        color: estado?.color,
-                        fontWeight: 700,
-                        fontSize: 13,
-                      }}
-                    >
-                      <span
-                        style={{
-                          width: 8,
-                          height: 8,
-                          borderRadius: "50%",
-                          background: estado?.color,
-                          display: "inline-block",
-                        }}
-                      />
-                      {estado?.label}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
+            {porZona.get(zonaId).map((dispositivo) => (
+              <DispositivoCard key={dispositivo.id} dispositivo={dispositivo} />
+            ))}
           </ul>
         </div>
       ))}
