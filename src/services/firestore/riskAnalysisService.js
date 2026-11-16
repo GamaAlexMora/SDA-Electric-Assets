@@ -1,5 +1,5 @@
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { collection, addDoc, doc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, doc, updateDoc, getDocs, query, orderBy, serverTimestamp } from 'firebase/firestore';
 import { storage, db } from "../../firebase";
 
 export const uploadRiskAnalysisPDF = async (file, titulo, selectedDeviceIds) => {
@@ -49,4 +49,13 @@ export const updateRiskAnalysis = async (docId, { titulo, deviceIds }) => {
 
   await updateDoc(docRef, payload);
   return { id: docId, ...payload };
+};
+
+export const getTodosLosAnalisisRiesgos = async () => {
+  const q = query(collection(db, 'analisis_riesgos'), orderBy('uploadedAt', 'desc'));
+  const snapshot = await getDocs(q);
+  return snapshot.docs.map(docSnap => ({
+    id: docSnap.id,
+    ...docSnap.data()
+  }));
 };

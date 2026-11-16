@@ -30,6 +30,7 @@ export async function createReporte(
     costoTotal,
     caracteristicasActuales,
     camposAActualizar,
+    analisisRiesgo,
   }
 ) {
   const ref = await addDoc(reportesRef(dispositivoId), {
@@ -41,6 +42,12 @@ export async function createReporte(
     repuestos: repuestos ?? [],
     costoTotal: costoTotal ?? null,
     fotos: [],
+    analisisRiesgo: analisisRiesgo ? {
+      id: analisisRiesgo.id,
+      titulo: analisisRiesgo.titulo || analisisRiesgo.fileName || "Sin título",
+      fileName: analisisRiesgo.fileName || "DC-83_Analisis.pdf",
+      fileUrl: analisisRiesgo.fileUrl,
+    } : null,
     creadoEn: serverTimestamp(),
   });
 

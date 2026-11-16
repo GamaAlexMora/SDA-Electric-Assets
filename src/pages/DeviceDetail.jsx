@@ -10,6 +10,7 @@ import DeviceCharacteristicsView from "../components/DeviceCharacteristicsView";
 import DeviceCharacteristicsForm from "../components/DeviceCharacteristicsForm";
 import ReportHistory from "../components/ReportHistory";
 import ReportForm from "../components/ReportForm";
+import RiskAnalysisPreviewModal from "../components/RiskAnalysisPreviewModal";
 
 export default function DeviceDetail() {
   const { id } = useParams();
@@ -24,6 +25,7 @@ export default function DeviceDetail() {
   const [borrando, setBorrando] = useState(false);
   const [editandoCaracteristicas, setEditandoCaracteristicas] = useState(false);
   const [mostrandoFormReporte, setMostrandoFormReporte] = useState(false);
+  const [selectedPdfDoc, setSelectedPdfDoc] = useState(null);
 
   useEffect(() => {
     let cancelado = false;
@@ -58,7 +60,7 @@ export default function DeviceDetail() {
     recargar();
   };
 
-  const agregarReporte = async ({ descripcion, estadoResultante, camposAActualizar }) => {
+  const agregarReporte = async ({ descripcion, estadoResultante, camposAActualizar, analisisRiesgo }) => {
     await createReporte(id, {
       descripcion,
       estadoResultante,
@@ -66,6 +68,7 @@ export default function DeviceDetail() {
       tecnicoNombre: user?.email,
       caracteristicasActuales: dispositivo.caracteristicas,
       camposAActualizar,
+      analisisRiesgo,
     });
     setMostrandoFormReporte(false);
     recargar();
@@ -187,8 +190,10 @@ export default function DeviceDetail() {
         <ReportForm
           tipo={dispositivo.tipo}
           estadoActual={dispositivo.estadoActual}
+          dispositivoId={dispositivo.id}
           onSubmit={agregarReporte}
           onCancelar={() => setMostrandoFormReporte(false)}
+          onOpenPreviewPdf={(doc) => setSelectedPdfDoc(doc)}
         />
       ) : (
         <button onClick={() => setMostrandoFormReporte(true)} style={botonSecundario}>
@@ -200,8 +205,18 @@ export default function DeviceDetail() {
         <p style={{ fontSize: 13, color: theme.textSecondary, marginBottom: 10 }}>
           Historial ({reportes.length} {reportes.length === 1 ? "reporte" : "reportes"})
         </p>
-        <ReportHistory reportes={reportes} />
+        <ReportHistory
+          reportes={reportes}
+          onOpenPreviewPdf={(doc) => setSelectedPdfDoc(doc)}
+        />
       </div>
+
+      {selectedPdfDoc && (
+        <RiskAnalysisPreviewModal
+          document={selectedPdfDoc}
+          onClose={() => setSelectedPdfDoc(null)}
+        />
+      )}
     </div>
   );
 }
