@@ -3,16 +3,26 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ─── Funciones auxiliares ───────────────────────────────────
-    function autenticado() { return request.auth != null; }
+    function rutaUsuario() {
+      return /databases/$(database)/documents/usuarios/$(request.auth.uid);
+    }
+
+    // Una cuenta desactivada por un admin (usuarios/{uid}.activo == false)
+    // pierde el acceso aunque su sesión de Firebase Auth siga viva.
+    function cuentaActiva() {
+      return !exists(rutaUsuario()) || get(rutaUsuario()).data.get('activo', true) != false;
+    }
+
+    function autenticado() { return request.auth != null && cuentaActiva(); }
 
     // Primero intenta Custom Claims (request.auth.token.rol),
     // si no existe, cae al documento en /usuarios/{uid}.
     function esAdmin() {
       return autenticado() && (
-        request.auth.token.rol == 'administrador' ||
+        request.auth.token.get('rol', null) == 'administrador' ||
         (
           exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)) &&
-          get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'administrador'
+          get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.get('rol', null) == 'administrador'
         )
       );
     }
@@ -66,6 +76,145 @@ service cloud.firestore {
           .hasOnly(['titulo', 'deviceIds', 'actualizadoEn'])
       );
       allow delete: if esAdmin();
+    }
+
+    // ─── Personal: miembros y equipos (solo admin escribe) ─────
+    // Lectura abierta a autenticados: los nombres aparecen en tarjetas,
+    // filtros y PDF. Los datos de cuenta/rol viven en /usuarios.
+    match /miembros/{miembroId} {
+      allow read: if autenticado();
+      allow write: if esAdmin();
+    }
+
+    match /equipos/{equipoId} {
+      allow read: if autenticado();
+      allow write: if esAdmin();
+    }
+
+    // ─── Mantenimiento rutinario (plantillas) ──────────────────
+    match /plantillas_mantenimiento/{plantillaId} {
+      allow read: if autenticado();
+      allow write: if esAdmin();
+    }
+
+    // ─── Tareas ────────────────────────────────────────────────
+    function miMiembroId() {
+      return exists(rutaUsuario()) ? get(rutaUsuario()).data.get('miembroId', null) : null;
+    }
+
+    function rutaMiembro(miembroId) {
+      return /databases/$(database)/documents/miembros/$(miembroId);
+    }
+
+    // Asignada a mi ficha de miembro, o al equipo al que pertenezco.
+    function asignadaAMi(tarea) {
+      let mid = miMiembroId();
+      return mid != null && (
+        ('m:' + mid) in tarea.asignadoA ||
+        (
+          tarea.asignacion.equipoId != null &&
+          exists(rutaMiembro(mid)) &&
+          tarea.asignacion.equipoId in get(rutaMiembro(mid)).data.get('equipoIds', [])
+        )
+      );
+    }
+
+    // Campos que un técnico asignado puede tocar (operación en campo).
+    function camposOperativos() {
+      return ['estado', 'fotos', 'dispositivoIds', 'dispositivosResumen',
+              'analisisRiesgoIds', 'analisisResumen', 'notasCierre',
+              'iniciadaEn', 'completadaEn', 'completadaPor', 'actualizadoEn'];
+    }
+
+    // Quien creó la tarea además puede corregir su descripción.
+    function camposDelCreador() {
+      return camposOperativos().concat(['titulo', 'descripcion', 'urgencia']);
+    }
+
+    function estadoValido(e) { return e in ['pendiente', 'en_progreso', 'completada']; }
+    function urgenciaValida(u) { return u in ['baja', 'media', 'alta', 'critica']; }
+
+    // Completar exige registrar a quien completa, con la hora del servidor.
+    function cierreValido(d) {
+      return d.estado == 'completada'
+        ? (d.completadaPor.uid == request.auth.uid && d.completadaEn == request.time)
+        : (d.completadaEn == null && d.completadaPor == null);
+    }
+
+    function creacionValida(d) {
+      return d.titulo is string && d.titulo.size() > 0 && d.titulo.size() <= 200 &&
+             d.tipo in ['rutinaria', 'correctiva'] &&
+             urgenciaValida(d.urgencia) &&
+             d.estado == 'pendiente' &&
+             d.creadoPor == request.auth.uid &&
+             d.asignadoA is list &&
+             d.fotos is list;
+    }
+
+    // Técnicos: solo correctivas sin asignar (el admin asigna después).
+    function correctivaDeTecnico(d) {
+      return d.tipo == 'correctiva' &&
+             d.asignacion.modo == 'sin_asignar' &&
+             d.asignadoA.size() == 0 &&
+             d.plantillaId == null;
+    }
+
+    // Cualquier usuario que abre el panel puede generar la ocurrencia de una
+    // rutina activa, siempre que copie fielmente la plantilla y use el id
+    // determinista "<plantillaId>_<AAAA-MM-DD>".
+    function rutinaCoincide(tareaId, d, p) {
+      return p.activa == true &&
+             tareaId.matches(d.plantillaId + '_[0-9]{4}-[0-9]{2}-[0-9]{2}') &&
+             d.titulo == p.titulo &&
+             d.urgencia == p.urgencia &&
+             d.asignadoA == p.asignadoA;
+    }
+
+    function rutinariaDesdePlantilla(tareaId, d) {
+      return d.tipo == 'rutinaria' &&
+             d.plantillaId is string &&
+             exists(/databases/$(database)/documents/plantillas_mantenimiento/$(d.plantillaId)) &&
+             rutinaCoincide(tareaId, d,
+               get(/databases/$(database)/documents/plantillas_mantenimiento/$(d.plantillaId)).data);
+    }
+
+    match /tareas/{tareaId} {
+      allow read: if autenticado();
+
+      allow create: if autenticado() &&
+                    creacionValida(request.resource.data) &&
+                    (
+                      esAdmin() ||
+                      correctivaDeTecnico(request.resource.data) ||
+                      rutinariaDesdePlantilla(tareaId, request.resource.data)
+                    );
+
+      // Admin: todo (incluye asignar y reabrir completadas).
+      // Técnico: solo tareas abiertas que le tocan (asignadas a él / su
+      // equipo, o creadas por él) y solo campos operativos. Una tarea
+      // completada queda congelada para auditoría.
+      allow update: if esAdmin() || (
+        autenticado() &&
+        resource.data.estado != 'completada' &&
+        estadoValido(request.resource.data.estado) &&
+        (asignadaAMi(resource.data) || resource.data.creadoPor == request.auth.uid) &&
+        cierreValido(request.resource.data) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+          resource.data.creadoPor == request.auth.uid ? camposDelCreador() : camposOperativos()
+        )
+      );
+
+      allow delete: if esAdmin();
+
+      // Bitácora de auditoría: inmutable, firmada con el uid y hora del servidor.
+      match /eventos/{eventoId} {
+        allow read: if autenticado();
+        allow create: if autenticado() &&
+                      request.resource.data.uid == request.auth.uid &&
+                      request.resource.data.fecha == request.time;
+        allow update: if false;
+        allow delete: if esAdmin();
+      }
     }
 
     // ─── Usuarios ──────────────────────────────────────────────

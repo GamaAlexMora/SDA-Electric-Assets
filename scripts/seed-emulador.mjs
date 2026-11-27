@@ -82,9 +82,16 @@ async function main() {
     process.exit(1);
   }
 
+  // Empezar de cero: vacía la Firestore del EMULADOR (endpoint exclusivo
+  // del emulador; no existe en producción).
+  await fetch(
+    `http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${PROYECTO}/databases/(default)/documents`,
+    { method: "DELETE" }
+  );
+
   const adminUid = await crearCuenta("admin@sda.test", "Admin Prueba", "administrador");
-  await crearCuenta("tecnico@sda.test", "Técnico Prueba", "tecnico");
-  await crearCuenta("tecnico2@sda.test", "Técnico Dos", "tecnico");
+  const tecnicoUid = await crearCuenta("tecnico@sda.test", "Técnico Prueba", "tecnico");
+  const tecnico2Uid = await crearCuenta("tecnico2@sda.test", "Técnico Dos", "tecnico");
 
   let orden = 0;
   for (const z of zonas) {
@@ -148,8 +155,148 @@ async function main() {
     });
   }
 
+  // ─── Personal ─────────────────────────────────────────────
+  // m-tecnico y m-tecnico2 inician sesión; m-sin-cuenta no (solo aparece
+  // en asignaciones y en el PDF).
+  const miembros = [
+    { id: "m-tecnico", nombre: "Técnico Prueba", puesto: "Electricista", uid: tecnicoUid, equipoIds: ["eq-electricos"] },
+    { id: "m-tecnico2", nombre: "Técnico Dos", puesto: "Ayudante", uid: tecnico2Uid, equipoIds: [] },
+    { id: "m-sin-cuenta", nombre: "Juan Sin Cuenta", puesto: "Ayudante", uid: null, equipoIds: ["eq-electricos"] },
+  ];
+  for (const { id, ...m } of miembros) {
+    await db.doc(`miembros/${id}`).set({
+      ...m,
+      telefono: null,
+      email: null,
+      activo: true,
+      creadoEn: ahora,
+      actualizadoEn: ahora,
+    });
+  }
+  await db.doc(`usuarios/${tecnicoUid}`).set({ miembroId: "m-tecnico", activo: true }, { merge: true });
+  await db.doc(`usuarios/${tecnico2Uid}`).set({ miembroId: "m-tecnico2", activo: true }, { merge: true });
+
+  await db.doc("equipos/eq-electricos").set({
+    nombre: "Cuadrilla Eléctrica",
+    descripcion: "Mantenimiento de tableros y alumbrado",
+    liderId: "m-tecnico",
+    miembroIds: ["m-tecnico", "m-sin-cuenta"],
+    activo: true,
+    creadoEn: ahora,
+    actualizadoEn: ahora,
+  });
+
+  // ─── Rutina semanal (lunes) ───────────────────────────────
+  const asignacionEquipo = {
+    asignacion: { modo: "equipo", miembroIds: [], nombres: [], equipoId: "eq-electricos", equipoNombre: "Cuadrilla Eléctrica" },
+    asignadoA: ["e:eq-electricos"],
+  };
+  const hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
+  await db.doc("plantillas_mantenimiento/rutina-tableros").set({
+    titulo: "Inspección semanal de tableros",
+    descripcion: "Revisar temperatura, apriete de conexiones y señalización.",
+    urgencia: "media",
+    frecuencia: { tipo: "semanal", diaSemana: 1, diaMes: null },
+    ...asignacionEquipo,
+    dispositivoIds: ["disp-tab-01"],
+    dispositivosResumen: [{ id: "disp-tab-01", nombre: "Tablero General TG-1", tipo: "tablero", zonaId: "cuarto-electrico" }],
+    analisisRiesgoIds: ["dc85-tableros"],
+    analisisResumen: [{ id: "dc85-tableros", titulo: "DC-85 Tableros Cuarto Eléctrico", fileUrl: "about:blank" }],
+    inicio: hoy,
+    activa: true,
+    creadoPor: adminUid,
+    creadoEn: ahora,
+    actualizadoEn: ahora,
+  });
+
+  // ─── Tareas de ejemplo ────────────────────────────────────
+  const enDias = (n) => new Date(hoy.getTime() + n * 86400000);
+  const base = {
+    descripcion: "",
+    fotos: [],
+    plantillaId: null,
+    analisisRiesgoIds: [],
+    analisisResumen: [],
+    creadoPor: adminUid,
+    creadoPorNombre: "Admin Prueba",
+    creadoEn: ahora,
+    actualizadoEn: ahora,
+    iniciadaEn: null,
+    completadaEn: null,
+    completadaPor: null,
+    notasCierre: null,
+  };
+  const sinAsignar = {
+    asignacion: { modo: "sin_asignar", miembroIds: [], nombres: [], equipoId: null, equipoNombre: null },
+    asignadoA: [],
+  };
+  const resumen = (id) => {
+    const d = dispositivos.find((x) => x.id === id);
+    return { id, nombre: d.nombre, tipo: d.tipo, zonaId: d.zonaId };
+  };
+  const tareas = [
+    {
+      id: "t-reflector-norte",
+      titulo: "Reflector Norte 1 no enciende",
+      descripcion: "Reportado por seguridad: el reflector del estacionamiento norte no enciende de noche.",
+      tipo: "correctiva",
+      urgencia: "critica",
+      estado: "pendiente",
+      fechaProgramada: hoy,
+      ...sinAsignar,
+      dispositivoIds: ["disp-refl-01"],
+      dispositivosResumen: [resumen("disp-refl-01")],
+      analisisRiesgoIds: ["dc85-alturas"],
+      analisisResumen: [{ id: "dc85-alturas", titulo: "DC-85 Trabajo en alturas - Reflectores", fileUrl: "about:blank" }],
+    },
+    {
+      id: "t-led-pasillo",
+      titulo: "Cambiar driver LED Pasillo 2",
+      tipo: "correctiva",
+      urgencia: "alta",
+      estado: "en_progreso",
+      fechaProgramada: enDias(1),
+      asignacion: { modo: "personas", miembroIds: ["m-tecnico"], nombres: ["Técnico Prueba"], equipoId: null, equipoNombre: null },
+      asignadoA: ["m:m-tecnico"],
+      dispositivoIds: ["disp-led-02"],
+      dispositivosResumen: [resumen("disp-led-02")],
+      iniciadaEn: ahora,
+    },
+    {
+      id: "t-comedor",
+      titulo: "Fluorescente del comedor parpadea",
+      tipo: "correctiva",
+      urgencia: "baja",
+      estado: "pendiente",
+      fechaProgramada: enDias(3),
+      asignacion: { modo: "personas", miembroIds: ["m-tecnico2"], nombres: ["Técnico Dos"], equipoId: null, equipoNombre: null },
+      asignadoA: ["m:m-tecnico2"],
+      dispositivoIds: ["disp-fluo-01"],
+      dispositivosResumen: [resumen("disp-fluo-01")],
+    },
+    {
+      id: "t-planta",
+      titulo: "Prueba mensual de planta de emergencia",
+      tipo: "correctiva",
+      urgencia: "media",
+      estado: "completada",
+      fechaProgramada: enDias(-2),
+      ...asignacionEquipo,
+      dispositivoIds: ["disp-planta-01"],
+      dispositivosResumen: [resumen("disp-planta-01")],
+      completadaEn: enDias(-1),
+      completadaPor: { uid: tecnicoUid, nombre: "Técnico Prueba" },
+      notasCierre: "Arranque correcto, 15 min con carga.",
+    },
+  ];
+  for (const { id, ...t } of tareas) {
+    await db.doc(`tareas/${id}`).set({ ...base, ...t });
+  }
+
   console.log(
-    `Listo: 3 cuentas, ${zonas.length + subzonas.length} zonas, ${dispositivos.length} dispositivos, ${analisis.length} DC-85.\n` +
+    `Listo: 3 cuentas, ${zonas.length + subzonas.length} zonas, ${dispositivos.length} dispositivos, ${analisis.length} DC-85,\n` +
+      `${miembros.length} miembros, 1 equipo, 1 rutina, ${tareas.length} tareas.\n` +
       `Ingresa con admin@sda.test / ${PASSWORD} en http://localhost:5173 (npm run dev:emu).`
   );
 }

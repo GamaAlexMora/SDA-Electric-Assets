@@ -6,10 +6,10 @@ service firebase.storage {
     // el documento /usuarios/{uid} (reglas entre servicios Storage→Firestore).
     function esAdmin() {
       return request.auth != null && (
-        request.auth.token.rol == 'administrador' ||
+        request.auth.token.get('rol', null) == 'administrador' ||
         (
           firestore.exists(/databases/(default)/documents/usuarios/$(request.auth.uid)) &&
-          firestore.get(/databases/(default)/documents/usuarios/$(request.auth.uid)).data.rol == 'administrador'
+          firestore.get(/databases/(default)/documents/usuarios/$(request.auth.uid)).data.get('rol', null) == 'administrador'
         )
       );
     }
@@ -26,6 +26,24 @@ service firebase.storage {
 
       // Borrado: solo administradores
       allow delete: if esAdmin();
+    }
+
+    // ─── Fotos de evidencia de tareas ──────────────────────────
+    match /tareas/{tareaId}/{archivo} {
+      allow read: if request.auth != null;
+
+      // Solo imágenes (la app las comprime a JPEG antes de subir), máx. 10 MB,
+      // firmadas con el uid de quien sube.
+      allow create: if request.auth != null
+                    && request.resource.size < 10 * 1024 * 1024
+                    && request.resource.contentType.matches('image/.*')
+                    && request.resource.metadata.subidoPor == request.auth.uid;
+
+      allow update: if false;
+
+      // Borrar: un admin o quien la subió.
+      allow delete: if esAdmin()
+                    || resource.metadata.subidoPor == request.auth.uid;
     }
 
     // ─── Bloquear todo lo demás por defecto ────────────────────

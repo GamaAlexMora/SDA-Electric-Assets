@@ -9,6 +9,7 @@
     "emuladores": "firebase emulators:start --only auth,firestore,storage --project demo-sda-electric-assets",
     "emuladores:persistente": "firebase emulators:start --only auth,firestore,storage --project demo-sda-electric-assets --import=./.emulador-datos --export-on-exit",
     "seed:emu": "node scripts/seed-emulador.mjs",
+    "test:reglas": "node scripts/test-reglas.mjs",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"
