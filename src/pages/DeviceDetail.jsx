@@ -18,7 +18,7 @@ import { urlMapaDispositivo, urlListaDispositivo } from "../utils/ubicacion";
 export default function DeviceDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, esAdmin } = useAuth();
 
   const [dispositivo, setDispositivo] = useState(null);
   const [reportes, setReportes] = useState([]);
@@ -144,6 +144,8 @@ export default function DeviceDetail() {
           ← Volver
         </button>
 
+        {/* Eliminar dispositivos es exclusivo de administradores (firestore.rules) */}
+        {esAdmin && (
           <button
             onClick={eliminar}
             disabled={borrando}
@@ -159,7 +161,7 @@ export default function DeviceDetail() {
           >
             {borrando ? "Eliminando..." : "Eliminar dispositivo"}
           </button>
-        
+        )}
       </div>
 
       <h1 style={{ fontSize: 24, margin: "0 0 6px", color: theme.textPrimary }}>{dispositivo.nombre}</h1>

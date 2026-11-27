@@ -25,7 +25,7 @@ const estiloBotonFlotante = {
 };
 
 export default function MapView() {
-    const { user } = useAuth();
+    const { user, esAdmin } = useAuth();
     const navigate = useNavigate();
 
     // pila de ids de zona ya recorridos, guardada en la URL (?ruta=a,b,c) -
@@ -195,7 +195,8 @@ export default function MapView() {
                     </span>
                 )}
 
-                {esHoja  && (
+                {/* Crear dispositivos es exclusivo de administradores (firestore.rules) */}
+                {esHoja && esAdmin && (
                     <div
                         style={{
                             display: "flex",
@@ -268,7 +269,7 @@ export default function MapView() {
                             dispositivos={dispositivos}
                             resaltadoId={resaltadoId}
                             onSelect={(id) => navigate(`/dispositivo/${id}`)}
-                            modoColocar={colocando}
+                            modoColocar={esAdmin && colocando}
                             onColocar={handleColocar}
                         />
                     </ZonaStage>
