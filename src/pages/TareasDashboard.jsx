@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AlertCircle, CalendarDays, History, LayoutGrid, Plus, Repeat, Search, Zap } from "lucide-react";
+import { AlertCircle, CalendarDays, FileDown, History, LayoutGrid, Plus, Repeat, Search, Zap } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useCatalogosTareas } from "../hooks/useCatalogosTareas";
 import { suscribirTareasActivas, suscribirCompletadasDesde, cambiarEstadoTarea } from "../services/firestore/tareas";
@@ -8,6 +8,7 @@ import KanbanTareas from "../components/tareas/KanbanTareas";
 import AgendaTareas from "../components/tareas/AgendaTareas";
 import HistorialTareas from "../components/tareas/HistorialTareas";
 import RutinasPanel from "../components/tareas/RutinasPanel";
+import ExportarPDFModal from "../components/tareas/ExportarPDFModal";
 import TareaFormModal from "../components/tareas/TareaFormModal";
 import TareaDetalleModal from "../components/tareas/TareaDetalleModal";
 import CompletarTareaModal from "../components/tareas/CompletarTareaModal";
@@ -51,6 +52,7 @@ export default function TareasDashboard() {
   const [formulario, setFormulario] = useState(null); // null | "rapido" | "completo"
   const [detalleId, setDetalleId] = useState(null);
   const [completando, setCompletando] = useState(null);
+  const [exportando, setExportando] = useState(false);
   const [desde] = useState(() => sumarDias(inicioDia(), -DIAS_COMPLETADAS_KANBAN));
 
   useEffect(() => {
@@ -137,6 +139,9 @@ export default function TareasDashboard() {
             </p>
           </div>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <button type="button" onClick={() => setExportando(true)} style={{ ...estiloBotonSecundario, height: 45 }}>
+              <FileDown size={18} /> Exportar PDF
+            </button>
             <button type="button" onClick={() => setFormulario("rapido")} style={{ ...estiloBotonSecundario, height: 45, borderColor: "#FDBA74", color: "#C2410C" }}>
               <Zap size={18} /> Reportar falla
             </button>
@@ -218,6 +223,13 @@ export default function TareasDashboard() {
       )}
       {detalleId && <TareaDetalleModal key={detalleId} tareaId={detalleId} catalogos={catalogos} onClose={() => setDetalleId(null)} />}
       {completando && <CompletarTareaModal tarea={completando} onClose={() => setCompletando(null)} />}
+      {exportando && (
+        <ExportarPDFModal
+          tareasDisponibles={[...activas, ...completadas]}
+          catalogos={catalogos}
+          onClose={() => setExportando(false)}
+        />
+      )}
     </div>
   );
 }

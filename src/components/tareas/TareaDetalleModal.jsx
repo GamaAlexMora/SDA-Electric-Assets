@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ChevronRight,
   Cpu,
+  FileDown,
   FileText,
   History,
   List,
@@ -25,6 +26,7 @@ import GaleriaFotos from "./GaleriaFotos";
 import TareaFormModal from "./TareaFormModal";
 import CompletarTareaModal from "./CompletarTareaModal";
 import RiskAnalysisPreviewModal from "../RiskAnalysisPreviewModal";
+import ExportarPDFModal from "./ExportarPDFModal";
 import { useAuth } from "../../context/AuthContext";
 import { suscribirTarea, suscribirEventos, cambiarEstadoTarea, deleteTarea } from "../../services/firestore/tareas";
 import { ESTADOS_TAREA, TIPOS_TAREA } from "../../config/tareas";
@@ -91,6 +93,7 @@ export default function TareaDetalleModal({ tareaId, catalogos, onClose }) {
   const [completando, setCompletando] = useState(false);
   const [confirmacion, setConfirmacion] = useState(null);
   const [pdf, setPdf] = useState(null);
+  const [exportando, setExportando] = useState(false);
   const [trabajando, setTrabajando] = useState(false);
   const [error, setError] = useState(null);
 
@@ -164,6 +167,9 @@ export default function TareaDetalleModal({ tareaId, catalogos, onClose }) {
           <Trash2 size={15} /> Eliminar
         </button>
       )}
+      <button type="button" onClick={() => setExportando(true)} style={estiloBotonSecundario} title="Orden de trabajo de esta tarea en PDF">
+        <FileDown size={15} /> PDF
+      </button>
       {editar && tarea.estado !== "completada" && (
         <button type="button" onClick={() => setEditando(true)} style={estiloBotonSecundario}>
           <Pencil size={15} /> Editar
@@ -343,6 +349,9 @@ export default function TareaDetalleModal({ tareaId, catalogos, onClose }) {
       {completando && <CompletarTareaModal tarea={tarea} onClose={() => setCompletando(false)} />}
       {confirmacion && <ConfirmModal {...confirmacion} onClose={() => setConfirmacion(null)} />}
       {pdf && <RiskAnalysisPreviewModal document={pdf} onClose={() => setPdf(null)} />}
+      {exportando && (
+        <ExportarPDFModal tareasDisponibles={[tarea]} preseleccion={[tarea.id]} catalogos={catalogos} onClose={() => setExportando(false)} />
+      )}
     </>
   );
 }
