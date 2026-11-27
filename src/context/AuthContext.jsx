@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import {
   onAuthStateChanged,
   signInWithEmailAndPassword,
@@ -74,7 +74,10 @@ export function AuthProvider({ children }) {
     ? [`m:${miembroActual.id}`, ...(miembroActual.equipoIds ?? []).map((e) => `e:${e}`)]
     : [];
   // Identidad que se guarda en tareas/eventos (quién creó, quién completó).
-  const usuarioActual = user ? { uid: user.uid, nombre: perfil?.nombre || user.email } : null;
+  // Memorizado: es dependencia de efectos (p. ej. generación de rutinas).
+  const uid = user?.uid ?? null;
+  const nombreUsuario = perfil?.nombre || user?.email || null;
+  const usuarioActual = useMemo(() => (uid ? { uid, nombre: nombreUsuario } : null), [uid, nombreUsuario]);
 
   return (
     <AuthContext.Provider

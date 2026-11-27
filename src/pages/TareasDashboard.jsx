@@ -1,9 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
-import { AlertCircle, Plus, Search, Zap } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AlertCircle, CalendarDays, History, LayoutGrid, Plus, Repeat, Search, Zap } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useCatalogosTareas } from "../hooks/useCatalogosTareas";
 import { suscribirTareasActivas, suscribirCompletadasDesde, cambiarEstadoTarea } from "../services/firestore/tareas";
+import { getPlantillasActivas, materializarTareasRutinarias } from "../services/firestore/plantillas";
 import KanbanTareas from "../components/tareas/KanbanTareas";
+import AgendaTareas from "../components/tareas/AgendaTareas";
+import HistorialTareas from "../components/tareas/HistorialTareas";
+import RutinasPanel from "../components/tareas/RutinasPanel";
 import TareaFormModal from "../components/tareas/TareaFormModal";
 import TareaDetalleModal from "../components/tareas/TareaDetalleModal";
 import CompletarTareaModal from "../components/tareas/CompletarTareaModal";
@@ -17,9 +21,16 @@ import {
   estiloBotonPrimario,
   estiloBotonSecundario,
   estiloMensajeError,
+  estiloPestana,
 } from "../config/estilosUI";
 
 const DIAS_COMPLETADAS_KANBAN = 7;
+const VISTAS = [
+  { id: "tablero", label: "Tablero", icono: LayoutGrid },
+  { id: "agenda", label: "Agenda", icono: CalendarDays },
+  { id: "historial", label: "Historial", icono: History },
+  { id: "rutinas", label: "Rutinas", icono: Repeat, soloAdmin: true },
+];
 
 export default function TareasDashboard() {
   const sesion = useAuth();
@@ -36,6 +47,7 @@ export default function TareasDashboard() {
   // Técnicos con ficha de miembro ven por defecto solo lo suyo ("Mis Tareas").
   const [soloMias, setSoloMias] = useState(!esAdmin);
 
+  const [vista, setVista] = useState("tablero");
   const [formulario, setFormulario] = useState(null); // null | "rapido" | "completo"
   const [detalleId, setDetalleId] = useState(null);
   const [completando, setCompletando] = useState(null);
@@ -58,22 +70,48 @@ export default function TareasDashboard() {
     };
   }, [desde]);
 
+  // ─── Mantenimiento rutinario ───
+  // Sin Cloud Functions: al abrir el panel (y al navegar la agenda) se
+  // generan las ocurrencias de las rutinas activas que falten. Los ids son
+  // deterministas, así que repetirlo o hacerlo desde dos equipos no duplica.
+  const rangosGenerados = useRef(new Set());
+  const usuarioActual = sesion.usuarioActual;
+  const generarRutinas = useCallback(
+    async (desdeR, hastaR) => {
+      const clave = `${desdeR.getTime()}-${hastaR.getTime()}`;
+      if (!usuarioActual || rangosGenerados.current.has(clave)) return;
+      rangosGenerados.current.add(clave);
+      try {
+        const plantillas = await getPlantillasActivas();
+        await materializarTareasRutinarias(plantillas, desdeR, hastaR, usuarioActual);
+      } catch (err) {
+        console.warn("No se pudieron generar las rutinas:", err);
+      }
+    },
+    [usuarioActual]
+  );
+  useEffect(() => {
+    const hoy = inicioDia();
+    generarRutinas(hoy, sumarDias(hoy, 7));
+  }, [generarRutinas]);
+
   const filtroMiasDisponible = Boolean(miembro);
   const termino = busqueda.trim().toLowerCase();
-  const visibles = useMemo(
-    () =>
-      [...activas, ...completadas].filter((t) => {
-        if (soloMias && filtroMiasDisponible && !estaAsignadaA(t, sesion)) return false;
-        if (filtroUrgencia && t.urgencia !== filtroUrgencia) return false;
-        if (!termino) return true;
-        return (
-          t.titulo?.toLowerCase().includes(termino) ||
-          t.descripcion?.toLowerCase().includes(termino) ||
-          t.dispositivosResumen?.some((d) => d.nombre?.toLowerCase().includes(termino))
-        );
-      }),
-    [activas, completadas, soloMias, filtroMiasDisponible, filtroUrgencia, termino, sesion]
+  // Mismo filtro para Tablero, Agenda e Historial.
+  const filtrar = useCallback(
+    (t) => {
+      if (soloMias && filtroMiasDisponible && !estaAsignadaA(t, sesion)) return false;
+      if (filtroUrgencia && t.urgencia !== filtroUrgencia) return false;
+      if (!termino) return true;
+      return (
+        t.titulo?.toLowerCase().includes(termino) ||
+        t.descripcion?.toLowerCase().includes(termino) ||
+        t.dispositivosResumen?.some((d) => d.nombre?.toLowerCase().includes(termino))
+      );
+    },
+    [soloMias, filtroMiasDisponible, filtroUrgencia, termino, sesion]
   );
+  const visibles = useMemo(() => [...activas, ...completadas].filter(filtrar), [activas, completadas, filtrar]);
 
   async function iniciar(tarea) {
     try {
@@ -108,6 +146,15 @@ export default function TareasDashboard() {
           </div>
         </div>
 
+        <div style={{ display: "flex", gap: 22, borderBottom: `1px solid ${colores.borde}`, marginBottom: 18, overflowX: "auto" }}>
+          {VISTAS.filter((v) => !v.soloAdmin || esAdmin).map(({ id, label, icono: Icono }) => (
+            <button key={id} type="button" onClick={() => setVista(id)} style={estiloPestana(vista === id)}>
+              <Icono size={16} /> {label}
+            </button>
+          ))}
+        </div>
+
+        {vista !== "rutinas" && (
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginBottom: 20, alignItems: "center" }}>
           <div style={{ flex: "1 1 260px", position: "relative" }}>
             <Search size={18} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: colores.textoTenue }} />
@@ -131,6 +178,7 @@ export default function TareasDashboard() {
             </label>
           )}
         </div>
+        )}
 
         {!esAdmin && !miembro && (
           <div style={{ ...estiloMensajeError, color: "#92400e", backgroundColor: "#fffbeb", borderColor: "#fcd34d", marginBottom: 16 }}>
@@ -143,7 +191,10 @@ export default function TareasDashboard() {
           </div>
         )}
 
-        {cargando ? (
+        {vista === "agenda" && <AgendaTareas filtrar={filtrar} onAbrir={(t) => setDetalleId(t.id)} onRango={generarRutinas} />}
+        {vista === "historial" && <HistorialTareas filtrar={filtrar} onAbrir={(t) => setDetalleId(t.id)} />}
+        {vista === "rutinas" && esAdmin && <RutinasPanel catalogos={catalogos} />}
+        {vista === "tablero" && (cargando ? (
           <div style={{ color: colores.textoSuave, textAlign: "center", padding: 40 }}>Cargando tareas…</div>
         ) : (
           <KanbanTareas
@@ -152,9 +203,9 @@ export default function TareasDashboard() {
             onAbrir={(t) => setDetalleId(t.id)}
             onIniciar={iniciar}
             onCompletar={(t) => setCompletando(t)}
-            notaCompletadas={`Cerradas en los últimos ${DIAS_COMPLETADAS_KANBAN} días.`}
+            notaCompletadas={`Cerradas en los últimos ${DIAS_COMPLETADAS_KANBAN} días · todas en Historial.`}
           />
-        )}
+        ))}
       </div>
 
       {formulario && (
