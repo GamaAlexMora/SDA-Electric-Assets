@@ -6,6 +6,11 @@
     <link rel="alternate icon" type="image/svg+xml" href="/lightning.svg?v=2" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SDA</title>
+    <style>
+      /* Íconos de carga (Loader2 className="animate-spin"); el proyecto no usa Tailwind. */
+      @keyframes sda-girar { to { transform: rotate(360deg); } }
+      .animate-spin { animation: sda-girar 1s linear infinite; }
+    </style>
   </head>
   <body>
     <div id="root"></div>

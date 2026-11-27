@@ -76,7 +76,18 @@ export async function updateMiembro(id, { nombre, puesto, telefono, email, activ
   if (telefono !== undefined) cambios.telefono = telefono?.trim() || null;
   if (email !== undefined) cambios.email = email?.trim() || null;
   if (activo !== undefined) cambios.activo = Boolean(activo);
-  await updateDoc(doc(db, "miembros", id), cambios);
+
+  // Si tiene cuenta, el nombre del perfil (el que queda en "completada por")
+  // se mantiene igual al de la ficha.
+  const miembro = cambios.nombre ? await getMiembro(id) : null;
+  if (miembro?.uid) {
+    const batch = writeBatch(db);
+    batch.update(doc(db, "miembros", id), cambios);
+    batch.update(doc(db, "usuarios", miembro.uid), { nombre: cambios.nombre, actualizadoEn: serverTimestamp() });
+    await batch.commit();
+  } else {
+    await updateDoc(doc(db, "miembros", id), cambios);
+  }
 }
 
 // Elimina la ficha del miembro y lo saca de sus equipos. Si tenía cuenta,
@@ -147,6 +158,52 @@ export async function crearCuentaParaMiembro(miembroId, { email, password, rol =
   } finally {
     await deleteApp(appSecundaria);
   }
+}
+
+// ─── Cuentas de acceso (/usuarios) — lectura solo para admin ───
+
+export function suscribirUsuarios(callback, onError) {
+  return onSnapshot(collection(db, "usuarios"), (snap) => callback(snap.docs.map(mapDoc)), onError);
+}
+
+// Vincula una cuenta que ya existía (p. ej. técnicos dados de alta antes
+// de este módulo desde la consola de Firebase) con una ficha de miembro.
+export async function vincularCuentaAMiembro(miembroId, uid) {
+  const [miembro, cuentaSnap] = await Promise.all([getMiembro(miembroId), getDoc(doc(db, "usuarios", uid))]);
+  if (!miembro) throw new Error("El miembro no existe.");
+  if (miembro.uid) throw new Error("Este miembro ya tiene una cuenta vinculada.");
+  if (!cuentaSnap.exists()) throw new Error("La cuenta no existe.");
+  if (cuentaSnap.data().miembroId) throw new Error("Esa cuenta ya está vinculada a otro miembro.");
+
+  const batch = writeBatch(db);
+  batch.update(doc(db, "usuarios", uid), { miembroId, actualizadoEn: serverTimestamp() });
+  batch.update(doc(db, "miembros", miembroId), {
+    uid,
+    email: miembro.email || cuentaSnap.data().email || null,
+    actualizadoEn: serverTimestamp(),
+  });
+  await batch.commit();
+}
+
+// Crea la ficha de miembro a partir de una cuenta existente sin ficha.
+export async function crearMiembroDesdeCuenta(cuenta) {
+  if (cuenta.miembroId) throw new Error("Esa cuenta ya tiene ficha de miembro.");
+  const ref = doc(miembrosRef);
+  const batch = writeBatch(db);
+  batch.set(ref, {
+    nombre: cuenta.nombre || cuenta.email || "Sin nombre",
+    puesto: null,
+    telefono: null,
+    email: cuenta.email ?? null,
+    uid: cuenta.id,
+    equipoIds: [],
+    activo: true,
+    creadoEn: serverTimestamp(),
+    actualizadoEn: serverTimestamp(),
+  });
+  batch.set(doc(db, "usuarios", cuenta.id), { miembroId: ref.id, actualizadoEn: serverTimestamp() }, { merge: true });
+  await batch.commit();
+  return ref.id;
 }
 
 // Activa / desactiva el acceso de la cuenta vinculada a un miembro.

@@ -131,6 +131,8 @@ async function main() {
     await getDocs(collection(tec.db, "miembros"));
   });
   await caso("técnico NO lee el perfil de otro usuario", false, () => getDoc(doc(tec.db, `usuarios/${admin.uid}`)));
+  await caso("técnico NO lista las cuentas (/usuarios)", false, () => getDocs(collection(tec.db, "usuarios")));
+  await caso("admin SÍ lista las cuentas (/usuarios)", true, () => getDocs(collection(admin.db, "usuarios")));
   await caso("técnico NO se cambia el rol a sí mismo", false, () =>
     updateDoc(doc(tec.db, `usuarios/${tec.uid}`), { rol: "administrador" })
   );

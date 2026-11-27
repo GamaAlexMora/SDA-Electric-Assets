@@ -68,6 +68,11 @@ export default function AppLayout() {
           <NavLink to="/riesgos" style={estiloTab}>
             DC-85
           </NavLink>
+          {esAdmin && (
+            <NavLink to="/personal" style={estiloTab}>
+              Personal
+            </NavLink>
+          )}
           <button
             onClick={logout}
             style={{

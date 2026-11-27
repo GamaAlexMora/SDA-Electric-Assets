@@ -42,7 +42,13 @@ export function AuthProvider({ children }) {
     return signInWithEmailAndPassword(auth, email, password);
   };
 
-  const logout = () => signOut(auth);
+  // Recarga completa al salir: vacía la caché en memoria de Firestore para
+  // que la siguiente persona que inicie sesión en esta pestaña no vea, ni
+  // por un instante, datos que solo podía leer la cuenta anterior.
+  const logout = async () => {
+    await signOut(auth);
+    window.location.assign("/login");
+  };
 
   const rol = perfil?.rol ?? null;
   const esAdmin = rol === "administrador";
