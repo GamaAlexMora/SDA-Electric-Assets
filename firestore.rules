@@ -55,8 +55,16 @@ service cloud.firestore {
       allow create: if autenticado()
                     && request.resource.data.titulo is string
                     && request.resource.data.titulo.size() > 0
-                    && request.resource.data.titulo.size() <= 200;
-      allow update: if autenticado();
+                    && request.resource.data.titulo.size() <= 200
+                    && request.resource.data.get('subidoPor', request.auth.uid) == request.auth.uid;
+      // Editar: admin, o quien lo subió (solo título y dispositivos).
+      // Documentos anteriores sin `subidoPor` quedan editables solo por admin.
+      allow update: if esAdmin() || (
+        autenticado() &&
+        resource.data.get('subidoPor', null) == request.auth.uid &&
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['titulo', 'deviceIds', 'actualizadoEn'])
+      );
       allow delete: if esAdmin();
     }
 

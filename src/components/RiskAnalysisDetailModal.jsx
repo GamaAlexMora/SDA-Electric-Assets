@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../firebase';
+import { useAuth } from '../context/AuthContext';
 import { updateRiskAnalysis } from '../services/firestore/riskAnalysisService';
 import { 
   X, 
@@ -24,6 +25,9 @@ export default function RiskAnalysisDetailModal({
   onUpdated,
   onOpenPdf 
 }) {
+  const { user, esAdmin } = useAuth();
+  // Mismo criterio que firestore.rules: admin o quien subió el documento.
+  const puedeEditar = esAdmin || (docItem?.subidoPor && docItem.subidoPor === user?.uid);
   const [mode, setMode] = useState('view'); // 'view' | 'edit'
   const [titulo, setTitulo] = useState(docItem?.titulo || docItem?.fileName || '');
   const [selectedDeviceIds, setSelectedDeviceIds] = useState(docItem?.deviceIds || []);
@@ -251,7 +255,7 @@ export default function RiskAnalysisDetailModal({
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             {mode === 'view' ? (
-              <button
+              puedeEditar && <button
                 onClick={() => setMode('edit')}
                 style={{
                   display: 'flex',

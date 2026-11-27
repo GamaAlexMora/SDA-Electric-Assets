@@ -2,6 +2,18 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
 
+    // Mismo criterio que firestore.rules: Custom Claim o, si no existe,
+    // el documento /usuarios/{uid} (reglas entre servicios Storage→Firestore).
+    function esAdmin() {
+      return request.auth != null && (
+        request.auth.token.rol == 'administrador' ||
+        (
+          firestore.exists(/databases/(default)/documents/usuarios/$(request.auth.uid)) &&
+          firestore.get(/databases/(default)/documents/usuarios/$(request.auth.uid)).data.rol == 'administrador'
+        )
+      );
+    }
+
     // ─── PDFs de Análisis de Riesgos (DC-85) ───────────────────
     match /analisis_riesgos/{allPaths=**} {
       // Cualquier usuario autenticado puede leer (descargar/visualizar)
@@ -13,8 +25,7 @@ service firebase.storage {
                    && request.resource.contentType == 'application/pdf';
 
       // Borrado: solo administradores
-      allow delete: if request.auth != null
-                    && request.auth.token.rol == 'administrador';
+      allow delete: if esAdmin();
     }
 
     // ─── Bloquear todo lo demás por defecto ────────────────────
