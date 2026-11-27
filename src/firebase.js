@@ -9,7 +9,7 @@ import { getStorage, connectStorageEmulator } from "firebase/storage";
 export const USANDO_EMULADORES = import.meta.env.MODE === "emulator";
 export const PROYECTO_DEMO = "demo-sda-electric-assets";
 
-const firebaseConfig = USANDO_EMULADORES
+export const firebaseConfig = USANDO_EMULADORES
   ? {
       apiKey: "demo-api-key",
       authDomain: `${PROYECTO_DEMO}.firebaseapp.com`,

@@ -11,31 +11,51 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [rol, setRol] = useState(null);
+  const [perfil, setPerfil] = useState(null); // doc /usuarios/{uid}
   const [loading, setLoading] = useState(true);
+  const [avisoSesion, setAvisoSesion] = useState(null);
 
   useEffect(() => {
     return onAuthStateChanged(auth, async (firebaseUser) => {
-      setUser(firebaseUser);
       if (firebaseUser) {
-        const perfil = await getDoc(doc(db, "usuarios", firebaseUser.uid));
-        setRol(perfil.exists() ? perfil.data().rol : null);
+        const snap = await getDoc(doc(db, "usuarios", firebaseUser.uid));
+        const datos = snap.exists() ? snap.data() : null;
+        // Cuenta desactivada por un administrador: se cierra la sesión
+        // (las reglas de Firestore también la bloquean).
+        if (datos?.activo === false) {
+          setAvisoSesion("Tu cuenta fue desactivada. Contacta a un administrador.");
+          await signOut(auth);
+          return;
+        }
+        setPerfil(datos);
+        setUser(firebaseUser);
       } else {
-        setRol(null);
+        setUser(null);
+        setPerfil(null);
       }
       setLoading(false);
     });
   }, []);
 
-  const login = (email, password) =>
-    signInWithEmailAndPassword(auth, email, password);
+  const login = (email, password) => {
+    setAvisoSesion(null);
+    return signInWithEmailAndPassword(auth, email, password);
+  };
 
   const logout = () => signOut(auth);
 
+  const rol = perfil?.rol ?? null;
   const esAdmin = rol === "administrador";
+  // Ficha en la colección `miembros` vinculada a esta cuenta (si existe):
+  // es la base del filtro "Mis Tareas".
+  const miembroId = perfil?.miembroId ?? null;
+  // Identidad que se guarda en tareas/eventos (quién creó, quién completó).
+  const usuarioActual = user ? { uid: user.uid, nombre: perfil?.nombre || user.email } : null;
 
   return (
-    <AuthContext.Provider value={{ user, rol, esAdmin, loading, login, logout }}>
+    <AuthContext.Provider
+      value={{ user, perfil, rol, esAdmin, miembroId, usuarioActual, loading, avisoSesion, login, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );

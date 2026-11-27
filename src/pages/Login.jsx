@@ -4,7 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { theme } from "../config/theme";
 
 export default function Login() {
-  const { login } = useAuth();
+  const { login, avisoSesion } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [email, setEmail] = useState("");
@@ -106,7 +106,7 @@ export default function Login() {
           />
         </label>
 
-        {error && <p style={{ color: theme.danger, margin: 0, fontSize: 14 }}>{error}</p>}
+        {(error || avisoSesion) && <p style={{ color: theme.danger, margin: 0, fontSize: 14 }}>{error || avisoSesion}</p>}
 
         <button
           type="submit"
