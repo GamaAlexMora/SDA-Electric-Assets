@@ -53,9 +53,9 @@ export default function AppLayout() {
             <h1 style={{ fontSize: "clamp(15px, 3.5vw, 20px)", fontWeight: 700, margin: 0, lineHeight: 1.2 }}>
               SDA - Mantenimiento Eléctrico
             </h1>
-            {(
-              <span style={{ fontSize: 11, color: theme.accentSoft, letterSpacing: 0.4 }}>ADMINISTRADOR</span>
-            )}
+            <span style={{ fontSize: 11, color: theme.accentSoft, letterSpacing: 0.4 }}>
+              {esAdmin ? "ADMINISTRADOR" : "TÉCNICO"}
+            </span>
           </div>
         </div>
         <nav style={{ display: "flex", gap: 20, alignItems: "center", flexWrap: "wrap" }}>
