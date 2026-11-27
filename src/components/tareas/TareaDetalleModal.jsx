@@ -8,7 +8,9 @@ import {
   Cpu,
   FileText,
   History,
+  List,
   Loader2,
+  MapPin,
   Pencil,
   Play,
   RotateCcw,
@@ -30,6 +32,7 @@ import { TIPO_LABELS } from "../../config/deviceSchemas";
 import { puedeOperar, puedeEditarDetalles, puedeAdministrar } from "../../utils/permisosTareas";
 import { formatearFecha, formatearFechaHora } from "../../utils/fechas";
 import { textoAsignacion } from "./textoAsignacion";
+import { urlMapaDispositivo, urlListaDispositivo } from "../../utils/ubicacion";
 import {
   colores,
   estiloBotonPrimario,
@@ -131,9 +134,9 @@ export default function TareaDetalleModal({ tareaId, catalogos, onClose }) {
     }
   }
 
-  function irADispositivo(id) {
+  function ir(url) {
     onClose();
-    navigate(`/dispositivo/${id}`);
+    navigate(url);
   }
 
   const acciones = (
@@ -248,32 +251,39 @@ export default function TareaDetalleModal({ tareaId, catalogos, onClose }) {
             {tarea.dispositivosResumen?.length ? (
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 {tarea.dispositivosResumen.map((d) => (
-                  <button
+                  <div
                     key={d.id}
-                    type="button"
-                    onClick={() => irADispositivo(d.id)}
                     style={{
                       display: "flex",
                       justifyContent: "space-between",
                       alignItems: "center",
-                      gap: 12,
-                      padding: "10px 14px",
+                      flexWrap: "wrap",
+                      gap: 8,
+                      padding: "8px 8px 8px 14px",
                       border: `1px solid ${colores.borde}`,
                       borderRadius: 8,
                       backgroundColor: "#FFFFFF",
-                      cursor: "pointer",
-                      textAlign: "left",
                     }}
                   >
-                    <span style={{ fontSize: 14, color: colores.texto, fontWeight: 600 }}>
+                    <span style={{ fontSize: 14, color: colores.texto, fontWeight: 600, minWidth: 0 }}>
                       {d.nombre}
                       <span style={{ color: colores.textoTenue, fontWeight: 400, fontSize: 13 }}>
                         {" "}· {TIPO_LABELS[d.tipo] ?? d.tipo}
                         {d.zonaId && ` · ${catalogos.zonas.find((z) => z.id === d.zonaId)?.nombre ?? d.zonaId}`}
                       </span>
                     </span>
-                    <span style={{ fontSize: 12, color: colores.marca, fontWeight: 600, whiteSpace: "nowrap" }}>Ver activo →</span>
-                  </button>
+                    <span style={{ display: "flex", gap: 2 }}>
+                      <button type="button" onClick={() => ir(`/dispositivo/${d.id}`)} style={estiloBotonTexto} title="Abrir la ficha del activo">
+                        <Cpu size={14} /> Ficha
+                      </button>
+                      <button type="button" onClick={() => ir(urlMapaDispositivo(d, catalogos.zonas))} style={estiloBotonTexto} title="Ver su ubicación en el mapa">
+                        <MapPin size={14} /> Mapa
+                      </button>
+                      <button type="button" onClick={() => ir(urlListaDispositivo(d.id))} style={estiloBotonTexto} title="Ubicarlo en la lista">
+                        <List size={14} /> Lista
+                      </button>
+                    </span>
+                  </div>
                 ))}
               </div>
             ) : (

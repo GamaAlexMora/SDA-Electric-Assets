@@ -11,6 +11,9 @@ import DeviceCharacteristicsForm from "../components/DeviceCharacteristicsForm";
 import ReportHistory from "../components/ReportHistory";
 import ReportForm from "../components/ReportForm";
 import RiskAnalysisPreviewModal from "../components/RiskAnalysisPreviewModal";
+import TareasDeDispositivo from "../components/tareas/TareasDeDispositivo";
+import { getTodasLasZonas } from "../services/firestore/zonas";
+import { urlMapaDispositivo, urlListaDispositivo } from "../utils/ubicacion";
 
 export default function DeviceDetail() {
   const { id } = useParams();
@@ -72,6 +75,11 @@ export default function DeviceDetail() {
     });
     setMostrandoFormReporte(false);
     recargar();
+  };
+
+  const verEnMapa = async () => {
+    const zonas = await getTodasLasZonas();
+    navigate(urlMapaDispositivo(dispositivo, zonas));
   };
 
   const eliminar = async () => {
@@ -159,6 +167,14 @@ export default function DeviceDetail() {
         {TIPO_LABELS[dispositivo.tipo] ?? dispositivo.tipo} ·{" "}
         <span style={{ color: estado?.color, fontWeight: 700 }}>{estado?.label}</span>
       </p>
+      <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+        <button onClick={verEnMapa} style={{ ...botonSecundario, padding: "5px 12px", fontSize: 13 }}>
+          📍 Ver en mapa
+        </button>
+        <button onClick={() => navigate(urlListaDispositivo(dispositivo.id))} style={{ ...botonSecundario, padding: "5px 12px", fontSize: 13 }}>
+          Ver en lista
+        </button>
+      </div>
 
       {esTablero && cantidadEspacios != null && (
         <p style={{ marginTop: 8, fontSize: 14, color: theme.textSecondary }}>
@@ -184,6 +200,9 @@ export default function DeviceDetail() {
           onEditar={() => setEditandoCaracteristicas(true)}
         />
       )}
+
+      <h2 style={h2Style}>Tareas de este activo</h2>
+      <TareasDeDispositivo dispositivoId={dispositivo.id} />
 
       <h2 style={h2Style}>Reportes de mantenimiento</h2>
       {mostrandoFormReporte ? (

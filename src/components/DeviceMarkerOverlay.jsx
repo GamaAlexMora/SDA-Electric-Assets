@@ -10,6 +10,7 @@ export default function DeviceMarkerOverlay({
   onSelect,
   modoColocar = false,
   onColocar,
+  resaltadoId = null,
 }) {
   const handleClickFondo = (e) => {
     if (!modoColocar) return;
@@ -33,11 +34,13 @@ export default function DeviceMarkerOverlay({
         
         // Obtenemos el icono dinámico; si falta en el diccionario, usa el rayo (Zap)
         const IconoComponente = DEVICE_ICONS[dispositivo.tipo] || Zap;
+        const resaltado = dispositivo.id === resaltadoId;
 
         return (
           <button
             key={dispositivo.id}
             title={dispositivo.nombre}
+            className={resaltado ? "sda-resaltado" : undefined}
             onClick={(e) => {
               e.stopPropagation();
               onSelect(dispositivo.id);
@@ -55,6 +58,9 @@ export default function DeviceMarkerOverlay({
               border: `3px solid ${estado.color}`,
               color: estado.color, // Aplica el color de estado al SVG del icono
               boxShadow: "0 1px 4px rgba(15, 23, 42, 0.45)",
+              zIndex: resaltado ? 2 : 1,
+              outline: resaltado ? "3px solid #0D9488" : "none",
+              outlineOffset: 2,
               cursor: "pointer",
               padding: 0,
               // Flex para centrar el icono de lucide perfectamente

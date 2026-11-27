@@ -37,7 +37,7 @@ function Campo({ label, htmlFor, children, ayuda }) {
 
 // modo: "rapido" (falla imprevista, mínimo de campos) | "completo".
 // Con `tarea` edita una existente; sin ella crea una nueva.
-export default function TareaFormModal({ tarea, modo = "completo", catalogos, onClose, onGuardada }) {
+export default function TareaFormModal({ tarea, modo = "completo", catalogos, onClose, onGuardada, dispositivosIniciales = [] }) {
   const sesion = useAuth();
   const { usuarioActual } = sesion;
   const editando = Boolean(tarea);
@@ -57,7 +57,7 @@ export default function TareaFormModal({ tarea, modo = "completo", catalogos, on
     miembroIds: tarea?.asignacion?.miembroIds ?? [],
     equipoId: tarea?.asignacion?.equipoId ?? null,
   });
-  const [dispositivoIds, setDispositivoIds] = useState(tarea?.dispositivoIds ?? []);
+  const [dispositivoIds, setDispositivoIds] = useState(tarea?.dispositivoIds ?? dispositivosIniciales);
   const [analisisIds, setAnalisisIds] = useState(tarea?.analisisRiesgoIds ?? []);
   const [fotos, setFotos] = useState([]);
   const [guardando, setGuardando] = useState(false);

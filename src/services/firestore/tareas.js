@@ -174,6 +174,11 @@ export async function getHistorial({ pageSize = 25, despuesDe = null } = {}) {
   };
 }
 
+export function suscribirTareasPorDispositivo(dispositivoId, callback, onError) {
+  const q = query(tareasRef, where("dispositivoIds", "array-contains", dispositivoId));
+  return onSnapshot(q, (snap) => callback(snap.docs.map(mapDoc)), onError);
+}
+
 export async function getTareasPorDispositivo(dispositivoId) {
   const snap = await getDocs(query(tareasRef, where("dispositivoIds", "array-contains", dispositivoId)));
   return snap.docs.map(mapDoc);
