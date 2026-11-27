@@ -27,8 +27,10 @@ export async function getDispositivo(id) {
   return snap.exists() ? { id: snap.id, ...snap.data() } : null;
 }
 
-export async function getTodosLosDispositivos(maxResults = 100) {
-  const q = query(dispositivosRef, limit(maxResults));
+// Sin límite por defecto: la Lista y los selectores de activos necesitan el
+// catálogo completo (antes cortaba en 100 y ocultaba dispositivos sin aviso).
+export async function getTodosLosDispositivos(maxResults) {
+  const q = maxResults ? query(dispositivosRef, limit(maxResults)) : dispositivosRef;
   const snap = await getDocs(q);
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
 }
