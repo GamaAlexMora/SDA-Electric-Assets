@@ -4,7 +4,7 @@ import {
   signInWithEmailAndPassword,
   signOut,
 } from "firebase/auth";
-import { doc, getDoc } from "firebase/firestore";
+import { doc, getDoc, onSnapshot } from "firebase/firestore";
 import { auth, db } from "../firebase";
 
 const AuthContext = createContext(null);
@@ -37,6 +37,19 @@ export function AuthProvider({ children }) {
     });
   }, []);
 
+  // Ficha de miembro vinculada, en vivo: si el admin lo agrega o quita de
+  // un equipo, "Mis Tareas" y los permisos de la UI se actualizan solos.
+  const miembroIdPerfil = perfil?.miembroId ?? null;
+  const [miembro, setMiembro] = useState(null);
+  useEffect(() => {
+    if (!miembroIdPerfil) return undefined;
+    return onSnapshot(
+      doc(db, "miembros", miembroIdPerfil),
+      (snap) => setMiembro(snap.exists() ? { id: snap.id, ...snap.data() } : null),
+      () => setMiembro(null)
+    );
+  }, [miembroIdPerfil]);
+
   const login = (email, password) => {
     setAvisoSesion(null);
     return signInWithEmailAndPassword(auth, email, password);
@@ -54,13 +67,31 @@ export function AuthProvider({ children }) {
   const esAdmin = rol === "administrador";
   // Ficha en la colección `miembros` vinculada a esta cuenta (si existe):
   // es la base del filtro "Mis Tareas".
-  const miembroId = perfil?.miembroId ?? null;
+  const miembroId = miembroIdPerfil;
+  const miembroActual = miembroId && miembro?.id === miembroId ? miembro : null;
+  // Claves de "Mis Tareas": mi ficha + mis equipos (mismo índice asignadoA).
+  const clavesAsignacion = miembroActual
+    ? [`m:${miembroActual.id}`, ...(miembroActual.equipoIds ?? []).map((e) => `e:${e}`)]
+    : [];
   // Identidad que se guarda en tareas/eventos (quién creó, quién completó).
   const usuarioActual = user ? { uid: user.uid, nombre: perfil?.nombre || user.email } : null;
 
   return (
     <AuthContext.Provider
-      value={{ user, perfil, rol, esAdmin, miembroId, usuarioActual, loading, avisoSesion, login, logout }}
+      value={{
+        user,
+        perfil,
+        rol,
+        esAdmin,
+        miembroId,
+        miembro: miembroActual,
+        clavesAsignacion,
+        usuarioActual,
+        loading,
+        avisoSesion,
+        login,
+        logout,
+      }}
     >
       {children}
     </AuthContext.Provider>

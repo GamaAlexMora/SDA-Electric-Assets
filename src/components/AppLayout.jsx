@@ -68,6 +68,9 @@ export default function AppLayout() {
           <NavLink to="/riesgos" style={estiloTab}>
             DC-85
           </NavLink>
+          <NavLink to="/tareas" style={estiloTab}>
+            Tareas
+          </NavLink>
           {esAdmin && (
             <NavLink to="/personal" style={estiloTab}>
               Personal

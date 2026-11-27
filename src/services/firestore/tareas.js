@@ -107,6 +107,10 @@ export async function getTarea(id) {
   return snap.exists() ? mapDoc(snap) : null;
 }
 
+export function suscribirTarea(id, callback, onError) {
+  return onSnapshot(doc(db, "tareas", id), (snap) => callback(snap.exists() ? mapDoc(snap) : null), onError);
+}
+
 // Kanban: todo lo que no está cerrado.
 export function suscribirTareasActivas(callback, onError) {
   const q = query(tareasRef, where("estado", "in", ["pendiente", "en_progreso"]));
