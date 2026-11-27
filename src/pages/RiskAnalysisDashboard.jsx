@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { collection, query, orderBy, onSnapshot, limit, startAfter, getDocs } from 'firebase/firestore';
 import { db } from '../firebase'; 
 import { Search, Plus, FileText, AlertCircle, ExternalLink, ChevronDown } from 'lucide-react';
@@ -293,6 +293,7 @@ export default function RiskAnalysisDashboard() {
 
       {selectedDocForDetail && (
         <RiskAnalysisDetailModal
+          key={selectedDocForDetail.id}
           document={selectedDocForDetail}
           onClose={() => setSelectedDocForDetail(null)}
           onUpdated={(updated) => setSelectedDocForDetail(updated)}

@@ -15,7 +15,7 @@ import RiskAnalysisPreviewModal from "../components/RiskAnalysisPreviewModal";
 export default function DeviceDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user, esAdmin } = useAuth();
+  const { user } = useAuth();
 
   const [dispositivo, setDispositivo] = useState(null);
   const [reportes, setReportes] = useState([]);

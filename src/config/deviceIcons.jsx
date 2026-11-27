@@ -1,19 +1,13 @@
 import { 
   Lightbulb, // Para focos/leds
-  LightbulbOff, // Para spots
   Fan, // Para abanicos
-  Sun, // Para reflectores/suburbana
-  BatteryWarning, // Planta emergencia
   Zap, // Subestacion/Acometida
   Plug2, // Contactos
-  PanelTop, // Tableros
-  Eye, // Fotocelda
   SolarPanel,
   Columns3Cog,
   Spotlight,
   LampWallDown,
   TowerControl,
-  Lighthouse
 } from "lucide-react";
 
 // Usamos las llaves exactas de tu deviceSchemas.js

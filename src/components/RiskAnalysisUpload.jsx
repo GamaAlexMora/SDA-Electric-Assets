@@ -1,5 +1,5 @@
 // src/components/RiskAnalysisUpload.jsx
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../firebase';
 import { uploadRiskAnalysisPDF } from '../services/firestore/riskAnalysisService';

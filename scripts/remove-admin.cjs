@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * remove-admin.js — Remueve el rol de administrador de un usuario.
+ * remove-admin.cjs — Remueve el rol de administrador de un usuario.
  *
  * USO:
- *   node scripts/remove-admin.js <email-del-usuario>
+ *   node scripts/remove-admin.cjs <email-del-usuario>
  */
 
 const admin = require("firebase-admin");
@@ -16,7 +16,7 @@ try {
   admin.initializeApp({
     credential: admin.credential.cert(serviceAccount),
   });
-} catch (err) {
+} catch {
   console.error(
     "\n❌ No se encontró scripts/serviceAccountKey.json.\n" +
       "   Descárgalo desde la consola de Firebase.\n"
@@ -51,7 +51,7 @@ async function removeAdmin(email) {
 
 const email = process.argv[2];
 if (!email) {
-  console.error("\n⚠  Uso: node scripts/remove-admin.js <email-del-usuario>\n");
+  console.error("\n⚠  Uso: node scripts/remove-admin.cjs <email-del-usuario>\n");
   process.exit(1);
 }
 

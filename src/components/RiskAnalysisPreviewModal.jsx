@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { X, Download, Loader2 } from 'lucide-react';
 
 export default function RiskAnalysisPreviewModal({ document, onClose }) {

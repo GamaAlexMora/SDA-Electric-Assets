@@ -25,7 +25,7 @@ const estiloBotonFlotante = {
 };
 
 export default function MapView() {
-    const { user, esAdmin } = useAuth();
+    const { user } = useAuth();
     const navigate = useNavigate();
 
     // pila de ids de zona ya recorridos, guardada en la URL (?ruta=a,b,c) -

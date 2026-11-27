@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../firebase';
 import { updateRiskAnalysis } from '../services/firestore/riskAnalysisService';
@@ -30,7 +30,6 @@ export default function RiskAnalysisDetailModal({
   
   // Catálogos completos
   const [allDevices, setAllDevices] = useState([]);
-  const [zonasMap, setZonasMap] = useState({});
   const [loadingCatalog, setLoadingCatalog] = useState(true);
   
   // Estados de acción
@@ -63,7 +62,6 @@ export default function RiskAnalysisDetailModal({
         }));
 
         if (isMounted) {
-          setZonasMap(zMap);
           setAllDevices(devs);
           setLoadingCatalog(false);
         }
@@ -83,16 +81,9 @@ export default function RiskAnalysisDetailModal({
     };
   }, []);
 
-  // Actualizar estados si cambia el documento prop
-  useEffect(() => {
-    if (docItem) {
-      setTitulo(docItem.titulo || docItem.fileName || '');
-      setSelectedDeviceIds(docItem.deviceIds || []);
-      setMode('view');
-      setFeedbackError(null);
-      setFeedbackSuccess(null);
-    }
-  }, [docItem]);
+  // El padre monta este modal con key={document.id}: abrir otro documento
+  // remonta el componente y reinicia su estado local, sin un efecto que
+  // además borraba el mensaje de éxito justo después de guardar.
 
   // Formato de fecha de creación
   const formattedDate = docItem?.uploadedAt?.toDate

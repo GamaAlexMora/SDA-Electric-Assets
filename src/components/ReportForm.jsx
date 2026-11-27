@@ -3,7 +3,7 @@ import { ESTADOS } from "../config/estados";
 import { deviceSchemas } from "../config/deviceSchemas";
 import { theme } from "../config/theme";
 import { getTodosLosAnalisisRiesgos } from "../services/firestore/riskAnalysisService";
-import { FileText, Eye, Download, AlertCircle, Loader2 } from "lucide-react";
+import { FileText, Eye, Download, Loader2 } from "lucide-react";
 
 const estiloInput = {
   padding: "8px 10px",
