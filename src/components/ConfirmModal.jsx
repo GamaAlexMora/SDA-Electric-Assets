@@ -42,14 +42,14 @@ export default function ConfirmModal({
       anchoMax={460}
       pie={
         <>
-          <button type="button" onClick={onClose} disabled={trabajando} style={estiloBotonSecundario}>
+          <button type="button" onClick={onClose} disabled={trabajando} className="sda-btn sda-btn-secundario" style={estiloBotonSecundario}>
             Cancelar
           </button>
           <button
             type="button"
             onClick={confirmar}
             disabled={trabajando}
-            style={deshabilitado(peligro ? estiloBotonPeligro : estiloBotonPrimario, trabajando)}
+            className="sda-btn sda-btn-primario" style={deshabilitado(peligro ? estiloBotonPeligro : estiloBotonPrimario, trabajando)}
           >
             {trabajando && <Loader2 size={16} className="animate-spin" />}
             {textoConfirmar}

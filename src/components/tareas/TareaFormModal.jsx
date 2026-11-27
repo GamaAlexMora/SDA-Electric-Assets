@@ -147,10 +147,10 @@ export default function TareaFormModal({ tarea, modo = "completo", catalogos, on
       pie={
         <>
           {progreso && <span style={{ fontSize: 13, color: colores.textoSuave, marginRight: "auto", alignSelf: "center" }}>{progreso}</span>}
-          <button type="button" onClick={onClose} disabled={guardando} style={estiloBotonSecundario}>
+          <button type="button" onClick={onClose} disabled={guardando} className="sda-btn sda-btn-secundario" style={estiloBotonSecundario}>
             Cancelar
           </button>
-          <button type="submit" form="form-tarea" disabled={guardando} style={deshabilitado(estiloBotonPrimario, guardando)}>
+          <button type="submit" form="form-tarea" disabled={guardando} className="sda-btn sda-btn-primario" style={deshabilitado(estiloBotonPrimario, guardando)}>
             {guardando ? <Loader2 size={16} className="animate-spin" /> : rapido ? <Zap size={16} /> : <Save size={16} />}
             {editando ? "Guardar cambios" : rapido ? "Reportar" : "Crear tarea"}
           </button>

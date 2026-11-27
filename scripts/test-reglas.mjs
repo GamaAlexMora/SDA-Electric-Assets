@@ -25,6 +25,7 @@ import {
   deleteDoc,
   collection,
   addDoc,
+  writeBatch,
   serverTimestamp,
   Timestamp,
 } from "firebase/firestore";
@@ -315,6 +316,54 @@ async function main() {
   await setDoc(doc(admin.db, `usuarios/${admin2.uid}`), { rol: "administrador", email: correoAdmin2, activo: true });
   await caso("admin sin Custom Claim (solo /usuarios) borra un PDF", true, () =>
     deleteObject(ref(admin2.storage, pdfPath))
+  );
+
+  console.log("\n— Reporte de mantenimiento automático al completar —");
+  // Misma escritura atómica que completarTarea(): cierre + reporte + estado del activo.
+  let reporteTec2;
+  await caso("técnico completa su tarea + crea reporte + actualiza activo (una escritura)", true, async () => {
+    const batch = writeBatch(tec2.db);
+    batch.update(doc(tec2.db, "tareas/t-comedor"), {
+      estado: "completada",
+      completadaEn: serverTimestamp(),
+      completadaPor: { uid: tec2.uid, nombre: "Técnico Dos" },
+      notasCierre: "Balastro reemplazado",
+      actualizadoEn: serverTimestamp(),
+    });
+    batch.set(doc(collection(tec2.db, "tareas/t-comedor/eventos")), {
+      tipo: "estado", uid: tec2.uid, nombre: "Técnico Dos", fecha: serverTimestamp(), de: "pendiente", a: "completada",
+    });
+    reporteTec2 = doc(collection(tec2.db, "dispositivos/disp-fluo-01/reportes"));
+    batch.set(reporteTec2, {
+      fecha: serverTimestamp(),
+      creadoEn: serverTimestamp(),
+      tecnicoUid: tec2.uid,
+      tecnicoNombre: "Técnico Dos",
+      descripcion: "[Tarea] Fluorescente del comedor parpadea — Trabajo realizado: Balastro reemplazado",
+      estadoResultante: "optimo",
+      repuestos: [],
+      costoTotal: null,
+      fotos: [],
+      analisisRiesgo: null,
+      origen: { tipo: "tarea", tareaId: "t-comedor" },
+    });
+    batch.update(doc(tec2.db, "dispositivos/disp-fluo-01"), { estadoActual: "optimo", actualizadoEn: serverTimestamp() });
+    await batch.commit();
+  });
+  await caso("técnico edita su reporte y actualiza fechas del activo", true, async () => {
+    const batch = writeBatch(tec2.db);
+    batch.update(reporteTec2, { descripcion: "Balastro y tubos reemplazados", editadoEn: serverTimestamp() });
+    batch.update(doc(tec2.db, "dispositivos/disp-fluo-01"), {
+      caracteristicas: { ultimoReemplazo: "2026-11-27" },
+      actualizadoEn: serverTimestamp(),
+    });
+    await batch.commit();
+  });
+  await caso("otro técnico NO edita un reporte ajeno", false, () =>
+    updateDoc(doc(tec.db, reporteTec2.path), { descripcion: "cambiado por otro" })
+  );
+  await caso("técnico corrige el estado del activo desde la ficha", true, () =>
+    updateDoc(doc(tec2.db, "dispositivos/disp-fluo-01"), { estadoActual: "regular", actualizadoEn: serverTimestamp() })
   );
 
   console.log("\n— Cuentas desactivadas —");

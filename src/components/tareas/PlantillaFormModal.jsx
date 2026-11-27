@@ -93,8 +93,8 @@ export default function PlantillaFormModal({ plantilla, catalogos, onClose }) {
       anchoMax={640}
       pie={
         <>
-          <button type="button" onClick={onClose} disabled={guardando} style={estiloBotonSecundario}>Cancelar</button>
-          <button type="submit" form="form-plantilla" disabled={guardando} style={deshabilitado(estiloBotonPrimario, guardando)}>
+          <button type="button" onClick={onClose} disabled={guardando} className="sda-btn sda-btn-secundario" style={estiloBotonSecundario}>Cancelar</button>
+          <button type="submit" form="form-plantilla" disabled={guardando} className="sda-btn sda-btn-primario" style={deshabilitado(estiloBotonPrimario, guardando)}>
             {guardando ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
             Guardar rutina
           </button>

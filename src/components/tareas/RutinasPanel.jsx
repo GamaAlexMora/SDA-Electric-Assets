@@ -44,7 +44,7 @@ export default function RutinasPanel({ catalogos }) {
           Mantenimiento preventivo que se repite. Cada ocurrencia aparece sola en el tablero y la agenda como tarea
           “Pendiente”, asignada a los responsables de la rutina.
         </p>
-        <button type="button" onClick={() => setFormulario("nueva")} style={estiloBotonPrimario}>
+        <button type="button" onClick={() => setFormulario("nueva")} className="sda-btn sda-btn-primario" style={estiloBotonPrimario}>
           <Plus size={16} /> Nueva rutina
         </button>
       </div>
@@ -87,10 +87,10 @@ export default function RutinasPanel({ catalogos }) {
                 </span>
               </div>
               <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
-                <button type="button" onClick={() => alternar(p)} style={estiloBotonTexto}>
+                <button type="button" onClick={() => alternar(p)} className="sda-btn-texto" style={estiloBotonTexto}>
                   {p.activa ? <Pause size={15} /> : <Play size={15} />} {p.activa ? "Pausar" : "Reanudar"}
                 </button>
-                <button type="button" onClick={() => setFormulario(p)} style={estiloBotonTexto}>
+                <button type="button" onClick={() => setFormulario(p)} className="sda-btn-texto" style={estiloBotonTexto}>
                   <Pencil size={15} /> Editar
                 </button>
                 <button

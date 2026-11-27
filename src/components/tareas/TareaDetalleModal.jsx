@@ -58,6 +58,8 @@ function describirEvento(e) {
       return e.detalle === "eliminada" ? "eliminó una foto" : "agregó una foto";
     case "editada":
       return "editó la tarea";
+    case "reporte":
+      return `generó ${e.detalle ?? "reportes de mantenimiento"} en los activos vinculados`;
     default:
       return e.tipo;
   }
@@ -167,26 +169,26 @@ export default function TareaDetalleModal({ tareaId, catalogos, onClose }) {
           <Trash2 size={15} /> Eliminar
         </button>
       )}
-      <button type="button" onClick={() => setExportando(true)} style={estiloBotonSecundario} title="Orden de trabajo de esta tarea en PDF">
+      <button type="button" onClick={() => setExportando(true)} className="sda-btn sda-btn-secundario" style={estiloBotonSecundario} title="Orden de trabajo de esta tarea en PDF">
         <FileDown size={15} /> PDF
       </button>
       {editar && tarea.estado !== "completada" && (
-        <button type="button" onClick={() => setEditando(true)} style={estiloBotonSecundario}>
+        <button type="button" onClick={() => setEditando(true)} className="sda-btn sda-btn-secundario" style={estiloBotonSecundario}>
           <Pencil size={15} /> Editar
         </button>
       )}
       {operar && tarea.estado === "en_progreso" && (
-        <button type="button" disabled={trabajando} onClick={() => mover("pendiente")} style={deshabilitado(estiloBotonSecundario, trabajando)}>
+        <button type="button" disabled={trabajando} onClick={() => mover("pendiente")} className="sda-btn sda-btn-secundario" style={deshabilitado(estiloBotonSecundario, trabajando)}>
           <Undo2 size={15} /> Volver a pendiente
         </button>
       )}
       {operar && tarea.estado === "pendiente" && (
-        <button type="button" disabled={trabajando} onClick={() => mover("en_progreso")} style={deshabilitado(estiloBotonSecundario, trabajando)}>
+        <button type="button" disabled={trabajando} onClick={() => mover("en_progreso")} className="sda-btn sda-btn-secundario" style={deshabilitado(estiloBotonSecundario, trabajando)}>
           <Play size={15} /> Iniciar
         </button>
       )}
       {operar && tarea.estado !== "completada" && (
-        <button type="button" onClick={() => setCompletando(true)} style={{ ...estiloBotonPrimario, backgroundColor: "#16A34A" }}>
+        <button type="button" onClick={() => setCompletando(true)} className="sda-btn sda-btn-primario" style={{ ...estiloBotonPrimario, backgroundColor: "#16A34A" }}>
           <CheckCircle2 size={16} /> Completar
         </button>
       )}
@@ -202,7 +204,7 @@ export default function TareaDetalleModal({ tareaId, catalogos, onClose }) {
               onConfirmar: () => cambiarEstadoTarea(tarea, "pendiente", sesion.usuarioActual),
             })
           }
-          style={estiloBotonSecundario}
+          className="sda-btn sda-btn-secundario" style={estiloBotonSecundario}
         >
           <RotateCcw size={15} /> Reabrir
         </button>
@@ -279,13 +281,13 @@ export default function TareaDetalleModal({ tareaId, catalogos, onClose }) {
                       </span>
                     </span>
                     <span style={{ display: "flex", gap: 2 }}>
-                      <button type="button" onClick={() => ir(`/dispositivo/${d.id}`)} style={estiloBotonTexto} title="Abrir la ficha del activo">
+                      <button type="button" onClick={() => ir(`/dispositivo/${d.id}`)} className="sda-btn-texto" style={estiloBotonTexto} title="Abrir la ficha del activo">
                         <Cpu size={14} /> Ficha
                       </button>
-                      <button type="button" onClick={() => ir(urlMapaDispositivo(d, catalogos.zonas))} style={estiloBotonTexto} title="Ver su ubicación en el mapa">
+                      <button type="button" onClick={() => ir(urlMapaDispositivo(d, catalogos.zonas))} className="sda-btn-texto" style={estiloBotonTexto} title="Ver su ubicación en el mapa">
                         <MapPin size={14} /> Mapa
                       </button>
-                      <button type="button" onClick={() => ir(urlListaDispositivo(d.id))} style={estiloBotonTexto} title="Ubicarlo en la lista">
+                      <button type="button" onClick={() => ir(urlListaDispositivo(d.id))} className="sda-btn-texto" style={estiloBotonTexto} title="Ubicarlo en la lista">
                         <List size={14} /> Lista
                       </button>
                     </span>
@@ -307,7 +309,7 @@ export default function TareaDetalleModal({ tareaId, catalogos, onClose }) {
                     key={a.id}
                     type="button"
                     onClick={() => setPdf({ fileUrl: a.fileUrl, fileName: `${a.titulo}.pdf`, titulo: a.titulo })}
-                    style={{ ...estiloBotonTexto, border: `1px solid ${colores.marcaBordeSuave}`, backgroundColor: colores.marcaSuave }}
+                    className="sda-btn-texto" style={{ ...estiloBotonTexto, border: `1px solid ${colores.marcaBordeSuave}`, backgroundColor: colores.marcaSuave }}
                   >
                     <FileText size={14} /> {a.titulo}
                   </button>

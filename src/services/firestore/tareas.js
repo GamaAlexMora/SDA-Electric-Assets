@@ -18,6 +18,7 @@ import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage
 import { db, storage } from "../../firebase";
 import { URGENCIAS, TIPOS_TAREA, ESTADOS_TAREA, URGENCIA_DEFAULT, FOTOS_MAX_POR_TAREA } from "../../config/tareas";
 import { comprimirImagen } from "../../utils/imagenes";
+import { construirReportesDesdeTarea } from "./reportesDesdeTarea";
 
 // Colección `tareas`. Una tarea completada NO se mueve a otra colección:
 // queda con estado "completada" (las reglas la congelan) y la pestaña
@@ -114,17 +115,6 @@ export function suscribirTarea(id, callback, onError) {
 // Kanban: todo lo que no está cerrado.
 export function suscribirTareasActivas(callback, onError) {
   const q = query(tareasRef, where("estado", "in", ["pendiente", "en_progreso"]));
-  return onSnapshot(q, (snap) => callback(snap.docs.map(mapDoc)), onError);
-}
-
-// Columna "Completada" del Kanban: solo cierres recientes.
-export function suscribirCompletadasDesde(desde, callback, onError) {
-  const q = query(
-    tareasRef,
-    where("estado", "==", "completada"),
-    where("completadaEn", ">=", Timestamp.fromDate(desde)),
-    orderBy("completadaEn", "desc")
-  );
   return onSnapshot(q, (snap) => callback(snap.docs.map(mapDoc)), onError);
 }
 
@@ -299,8 +289,67 @@ export async function cambiarEstadoTarea(tarea, estadoNuevo, usuario, { notasCie
   await batch.commit();
 }
 
-export function completarTarea(tarea, usuario, opciones) {
-  return cambiarEstadoTarea(tarea, "completada", usuario, opciones);
+// Completar + generar automáticamente un Reporte de Mantenimiento por cada
+// activo vinculado (ver reportesDesdeTarea.js). Todo va en UNA escritura
+// atómica: o queda la tarea cerrada con sus reportes, o no se guarda nada.
+// Devuelve { reportesCreados, activosOmitidos }.
+export async function completarTarea(tarea, usuario, { notasCierre = null } = {}) {
+  if (tarea.estado === "completada") return { reportesCreados: 0, activosOmitidos: 0 };
+
+  // Activos borrados después de vincularlos: se omiten (escribir en un
+  // documento inexistente haría fallar todo el cierre).
+  const dispositivoIds = tarea.dispositivoIds ?? [];
+  const existentes = await Promise.all(
+    dispositivoIds.map(async (id) => ((await getDoc(doc(db, "dispositivos", id))).exists() ? id : null))
+  );
+  const idsVigentes = existentes.filter(Boolean);
+
+  // deviceIds de cada DC-85 para elegir el que cubre a cada activo.
+  const deviceIdsPorAnalisis = {};
+  if (idsVigentes.length) {
+    await Promise.all(
+      (tarea.analisisRiesgoIds ?? []).map(async (id) => {
+        try {
+          const snap = await getDoc(doc(db, "analisis_riesgos", id));
+          if (snap.exists()) deviceIdsPorAnalisis[id] = snap.data().deviceIds ?? [];
+        } catch {
+          // Sin el detalle se usa el primer DC-85 de la tarea.
+        }
+      })
+    );
+  }
+
+  const reportes = construirReportesDesdeTarea(
+    { ...tarea, dispositivoIds: idsVigentes },
+    usuario,
+    { notasCierre, deviceIdsPorAnalisis }
+  );
+
+  const batch = writeBatch(db);
+  batch.update(doc(db, "tareas", tarea.id), {
+    estado: "completada",
+    actualizadoEn: serverTimestamp(),
+    completadaEn: serverTimestamp(),
+    completadaPor: { uid: usuario.uid, nombre: usuario.nombre ?? null },
+    notasCierre: notasCierre?.trim() || null,
+  });
+  batch.set(eventoRef(tarea.id), datosEvento(usuario, "estado", { de: tarea.estado, a: "completada" }));
+  for (const { dispositivoId, datos } of reportes) {
+    batch.set(doc(collection(db, "dispositivos", dispositivoId, "reportes")), {
+      ...datos,
+      fecha: serverTimestamp(),
+      creadoEn: serverTimestamp(),
+    });
+    batch.update(doc(db, "dispositivos", dispositivoId), {
+      estadoActual: datos.estadoResultante,
+      actualizadoEn: serverTimestamp(),
+    });
+  }
+  if (reportes.length) {
+    batch.set(eventoRef(tarea.id), datosEvento(usuario, "reporte", { detalle: `${reportes.length} reporte(s) de mantenimiento` }));
+  }
+  await batch.commit();
+  return { reportesCreados: reportes.length, activosOmitidos: dispositivoIds.length - idsVigentes.length };
 }
 
 // ─── Fotos de evidencia ────────────────────────────────────────

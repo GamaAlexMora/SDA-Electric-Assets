@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { theme } from "../config/theme";
+import ToastHost from "./ToastHost";
 
 export default function AppLayout() {
   const { logout, esAdmin } = useAuth();
@@ -95,6 +96,7 @@ export default function AppLayout() {
       <div style={{ flex: 1, position: "relative", overflow: "hidden" }}>
         <Outlet />
       </div>
+      <ToastHost />
     </div>
   );
 }

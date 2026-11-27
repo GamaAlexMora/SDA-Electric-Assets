@@ -17,6 +17,7 @@ export default function Modal({ titulo, subtitulo, onClose, children, pie, ancho
     <div
       role="dialog"
       aria-modal="true"
+      className="sda-ui"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !bloqueado) onClose?.();
       }}
@@ -76,7 +77,8 @@ export default function Modal({ titulo, subtitulo, onClose, children, pie, ancho
             onClick={onClose}
             disabled={bloqueado}
             aria-label="Cerrar"
-            style={{ background: "none", border: "none", cursor: "pointer", color: colores.textoSuave, flexShrink: 0 }}
+            className="sda-btn-icono"
+            style={{ background: "none", border: "none", cursor: "pointer", color: colores.textoSuave, flexShrink: 0, padding: 4, display: "flex" }}
           >
             <X size={20} />
           </button>

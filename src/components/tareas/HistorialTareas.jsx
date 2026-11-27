@@ -134,7 +134,7 @@ export default function HistorialTareas({ filtrar, onAbrir }) {
       )}
       {hayMas && (
         <div style={{ textAlign: "center", marginTop: 20 }}>
-          <button type="button" onClick={cargarMas} disabled={cargandoMas} style={deshabilitado(estiloBotonSecundario, cargandoMas)}>
+          <button type="button" onClick={cargarMas} disabled={cargandoMas} className="sda-btn sda-btn-secundario" style={deshabilitado(estiloBotonSecundario, cargandoMas)}>
             {cargandoMas ? <Loader2 size={16} className="animate-spin" /> : <ChevronDown size={16} />}
             {cargandoMas ? "Cargando…" : "Cargar más"}
           </button>

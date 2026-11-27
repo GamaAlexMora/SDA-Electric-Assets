@@ -1,0 +1,203 @@
+/*
+ * Micro-interacciones del panel de Tareas y Mantenimiento (y sus modales).
+ *
+ * El proyecto usa estilos en línea (style={...}), que no admiten :hover y
+ * tienen prioridad sobre las clases. Por eso los efectos usan propiedades
+ * que el estilo en línea no fija (transform, box-shadow, filter) y solo en
+ * casos puntuales `!important` para color/borde durante el hover.
+ *
+ * .sda-ui            contenedor (TareasDashboard, Modal, ficha del activo)
+ * .sda-btn           elevación sutil al pasar el mouse
+ * .sda-btn-primario  botón sólido teal (u otro color): se oscurece un poco
+ * .sda-btn-secundario botón blanco con borde: tinte teal suave
+ * .sda-btn-texto     botón tipo enlace
+ * .sda-btn-icono     botón solo con ícono (cerrar)
+ * .sda-pestana / .sda-segmento  pestañas y selector Semana/Mes
+ * .sda-fila          filas clicables de la Agenda
+ */
+
+:root {
+  --sda-marca: #0F766E;
+  --sda-marca-rgb: 15, 118, 110;
+  --sda-pizarra-rgb: 15, 23, 42;
+  --sda-transicion: all 0.18s ease-in-out;
+}
+
+/* Transición suave para todo lo interactivo del panel */
+.sda-ui button,
+.sda-ui a,
+.sda-ui select,
+.sda-ui input,
+.sda-ui textarea,
+.sda-ui [role="button"],
+.sda-btn,
+.sda-btn-icono {
+  transition: var(--sda-transicion);
+}
+.sda-ui button svg,
+.sda-btn svg {
+  transition: transform 0.18s ease-in-out;
+}
+
+/* Base para cualquier botón del panel sin clase específica */
+.sda-ui button:not(:disabled):hover {
+  filter: brightness(0.97);
+}
+.sda-ui button:not(:disabled):active {
+  filter: brightness(0.93);
+  transform: scale(0.98);
+}
+
+/* Foco visible con teclado */
+.sda-ui button:focus-visible,
+.sda-ui a:focus-visible,
+.sda-ui [role="button"]:focus-visible,
+.sda-btn-icono:focus-visible {
+  outline: 2px solid var(--sda-marca);
+  outline-offset: 2px;
+}
+
+/* Botones principales y secundarios */
+.sda-btn:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px -4px rgba(var(--sda-pizarra-rgb), 0.25);
+}
+.sda-btn:not(:disabled):active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+}
+.sda-btn-primario:not(:disabled):hover {
+  filter: brightness(0.92);
+  box-shadow: 0 6px 14px -6px rgba(var(--sda-marca-rgb), 0.6);
+}
+.sda-btn-primario:not(:disabled):hover svg {
+  transform: scale(1.08);
+}
+.sda-btn-secundario:not(:disabled):hover {
+  filter: none;
+  border-color: var(--sda-marca) !important;
+  box-shadow:
+    inset 0 0 0 999px rgba(var(--sda-marca-rgb), 0.05),
+    0 4px 10px -6px rgba(var(--sda-pizarra-rgb), 0.3);
+}
+.sda-btn-alerta:not(:disabled):hover {
+  border-color: #EA580C !important;
+  box-shadow:
+    inset 0 0 0 999px rgba(234, 88, 12, 0.06),
+    0 4px 10px -6px rgba(234, 88, 12, 0.35);
+}
+.sda-btn-peligro:not(:disabled):hover {
+  filter: brightness(0.9);
+  box-shadow: 0 6px 14px -6px rgba(220, 38, 38, 0.5);
+}
+
+/* Botón tipo enlace (Ficha / Mapa / Lista, Editar…) */
+.sda-btn-texto:not(:disabled):hover {
+  filter: none;
+  border-color: rgba(var(--sda-marca-rgb), 0.35) !important;
+  box-shadow: inset 0 0 0 999px rgba(var(--sda-marca-rgb), 0.07);
+}
+
+/* Íconos que indican dirección */
+.sda-icono-avanza:not(:disabled):hover svg {
+  transform: translateX(2px);
+}
+.sda-icono-atras:not(:disabled):hover svg {
+  transform: translateX(-2px);
+}
+
+/* Botón de solo ícono (cerrar modal / aviso) */
+.sda-btn-icono {
+  border-radius: 6px;
+}
+.sda-btn-icono:not(:disabled):hover {
+  filter: none;
+  color: #334155 !important;
+  box-shadow: inset 0 0 0 999px rgba(var(--sda-pizarra-rgb), 0.07);
+}
+.sda-btn-icono:not(:disabled):hover svg {
+  transform: rotate(90deg);
+}
+
+/* Pestañas (Tablero / Agenda / Historial / Rutinas) */
+.sda-pestana:not(:disabled):hover {
+  filter: none;
+  color: var(--sda-marca) !important;
+  box-shadow: inset 0 -2px 0 rgba(var(--sda-marca-rgb), 0.3);
+}
+.sda-pestana:not(:disabled):active,
+.sda-segmento:not(:disabled):active {
+  transform: none;
+}
+
+/* Selector Por Semana / Por Mes */
+.sda-segmento:not(:disabled):hover {
+  filter: none;
+  color: var(--sda-marca) !important;
+}
+.sda-segmento[aria-pressed="false"]:hover {
+  box-shadow: inset 0 0 0 999px rgba(255, 255, 255, 0.6);
+}
+
+/* Filas de la Agenda */
+.sda-fila:not(:disabled):hover {
+  filter: none;
+  box-shadow: inset 0 0 0 999px rgba(var(--sda-marca-rgb), 0.045);
+}
+.sda-fila:not(:disabled):active {
+  transform: none;
+  box-shadow: inset 0 0 0 999px rgba(var(--sda-marca-rgb), 0.09);
+}
+.sda-fila-completada:not(:disabled):hover {
+  box-shadow: inset 0 0 0 999px rgba(100, 116, 139, 0.06);
+}
+
+/* Campos de formulario */
+.sda-ui input:not([type="checkbox"]):not([type="radio"]):not(:disabled):hover,
+.sda-ui select:not(:disabled):hover,
+.sda-ui textarea:not(:disabled):hover {
+  border-color: #94A3B8 !important;
+}
+.sda-ui input:not([type="checkbox"]):not([type="radio"]):focus,
+.sda-ui select:focus,
+.sda-ui textarea:focus {
+  border-color: var(--sda-marca) !important;
+  box-shadow: 0 0 0 3px rgba(var(--sda-marca-rgb), 0.15);
+}
+.sda-ui input[type="checkbox"],
+.sda-ui input[type="radio"] {
+  accent-color: var(--sda-marca);
+  cursor: pointer;
+}
+
+/* Miniaturas de fotos en reportes */
+.sda-miniatura img {
+  transition: var(--sda-transicion);
+}
+.sda-miniatura:hover img {
+  transform: scale(1.05);
+  box-shadow: 0 6px 14px -6px rgba(var(--sda-pizarra-rgb), 0.4);
+}
+
+/* Aviso (toast) */
+@keyframes sda-toast-entra {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.sda-toast {
+  animation: sda-toast-entra 0.22s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sda-ui *,
+  .sda-ui button:hover,
+  .sda-btn,
+  .sda-btn:hover,
+  .sda-btn svg,
+  .sda-toast,
+  .sda-miniatura img {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}

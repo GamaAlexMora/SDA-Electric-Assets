@@ -149,12 +149,12 @@ export default function ExportarPDFModal({ tareasDisponibles, catalogos, presele
       pie={
         <>
           {progreso && <span style={{ fontSize: 13, color: colores.textoSuave, marginRight: "auto", alignSelf: "center" }}>{progreso}</span>}
-          <button type="button" onClick={onClose} disabled={generando} style={estiloBotonSecundario}>Cerrar</button>
+          <button type="button" onClick={onClose} disabled={generando} className="sda-btn sda-btn-secundario" style={estiloBotonSecundario}>Cerrar</button>
           <button
             type="button"
             onClick={generar}
             disabled={generando || (alcance === "seleccion" && !seleccion.length)}
-            style={deshabilitado(estiloBotonPrimario, generando || (alcance === "seleccion" && !seleccion.length))}
+            className="sda-btn sda-btn-primario" style={deshabilitado(estiloBotonPrimario, generando || (alcance === "seleccion" && !seleccion.length))}
           >
             {generando ? <Loader2 size={16} className="animate-spin" /> : <FileDown size={16} />}
             Generar PDF

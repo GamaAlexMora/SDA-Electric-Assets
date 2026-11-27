@@ -87,7 +87,7 @@ export default function TareasDeDispositivo({ dispositivoId }) {
         <span style={{ fontSize: 13, color: colores.textoSuave, display: "inline-flex", alignItems: "center", gap: 6 }}>
           <ClipboardList size={14} /> {abiertas.length} abierta(s) · {completadas.length} completada(s)
         </span>
-        <button type="button" onClick={() => setReportando(true)} style={{ ...estiloBotonSecundario, borderColor: "#FDBA74", color: "#C2410C", padding: "8px 14px" }}>
+        <button type="button" onClick={() => setReportando(true)} className="sda-btn sda-btn-secundario" style={{ ...estiloBotonSecundario, borderColor: "#FDBA74", color: "#C2410C", padding: "8px 14px" }}>
           <Zap size={16} /> Reportar falla de este activo
         </button>
       </div>
