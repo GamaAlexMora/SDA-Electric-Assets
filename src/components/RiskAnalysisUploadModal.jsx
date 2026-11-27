@@ -104,7 +104,7 @@ export default function RiskAnalysisUploadModal({ onClose, onSuccess }) {
               <label style={{ display: 'block', marginBottom: '6px', fontSize: '14px', fontWeight: '600', color: '#334155' }}>1. Título del Documento</label>
               <input 
                 type="text" 
-                placeholder="Ej. DC-83 Tableros Zona Sur" 
+                placeholder="Ej. DC-85 Tableros Zona Sur" 
                 value={titulo}
                 onChange={(e) => setTitulo(e.target.value)}
                 style={{ width: '100%', boxSizing: 'border-box', padding: '10px 14px', borderRadius: '6px', border: '1px solid #D6D3D1', outline: 'none' }}
@@ -164,7 +164,7 @@ export default function RiskAnalysisUploadModal({ onClose, onSuccess }) {
             Cancelar
           </button>
           <button type="submit" form="uploadForm" disabled={uploading} style={{ padding: '10px 16px', border: 'none', backgroundColor: '#0F766E', color: '#FFFFFF', borderRadius: '6px', cursor: uploading ? 'not-allowed' : 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            {uploading ? <><Loader2 size={16} className="animate-spin" /> Subiendo...</> : <><FileUp size={16} /> Guardar DC-83</>}
+            {uploading ? <><Loader2 size={16} className="animate-spin" /> Subiendo...</> : <><FileUp size={16} /> Guardar DC-85</>}
           </button>
         </div>
 

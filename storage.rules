@@ -2,7 +2,7 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
 
-    // ─── PDFs de Análisis de Riesgos (DC-83) ───────────────────
+    // ─── PDFs de Análisis de Riesgos (DC-85) ───────────────────
     match /analisis_riesgos/{allPaths=**} {
       // Cualquier usuario autenticado puede leer (descargar/visualizar)
       allow read: if request.auth != null;

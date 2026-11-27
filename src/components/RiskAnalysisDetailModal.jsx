@@ -236,7 +236,7 @@ export default function RiskAnalysisDetailModal({
                 letterSpacing: '0.8px',
                 color: '#0F766E' 
               }}>
-                Análisis de Riesgo (DC-83)
+                Análisis de Riesgo (DC-85)
               </span>
               <h3 style={{ 
                 margin: '2px 0 0 0', 

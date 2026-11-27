@@ -51,7 +51,7 @@ export default function ReportHistory({ reportes, onOpenPreviewPdf }) {
                 <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 140, flex: 1 }}>
                   <FileText size={16} color="#0F766E" style={{ flexShrink: 0 }} />
                   <span style={{ fontSize: 12, fontWeight: 600, color: "#334155" }}>
-                    {analisis.titulo || analisis.fileName || "Análisis DC-83"}
+                    {analisis.titulo || analisis.fileName || "Análisis DC-85"}
                   </span>
                 </div>
 
@@ -81,7 +81,7 @@ export default function ReportHistory({ reportes, onOpenPreviewPdf }) {
                     href={analisis.fileUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    download={analisis.fileName || "DC-83_Analisis.pdf"}
+                    download={analisis.fileName || "DC-85_Analisis.pdf"}
                     style={{
                       display: "flex",
                       alignItems: "center",

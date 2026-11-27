@@ -66,7 +66,7 @@ export default function AppLayout() {
             Lista
           </NavLink>
           <NavLink to="/riesgos" style={estiloTab}>
-            DC-83
+            DC-85
           </NavLink>
           <button
             onClick={logout}

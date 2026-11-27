@@ -161,7 +161,7 @@ export default function RiskAnalysisDashboard() {
         
         {/* Cabecera */}
         <div style={{ marginBottom: '24px' }}>
-          <h2 style={{ color: '#334155', fontSize: '24px', fontWeight: 'bold', margin: '0 0 8px 0' }}>Análisis de Riesgos (DC-83)</h2>
+          <h2 style={{ color: '#334155', fontSize: '24px', fontWeight: 'bold', margin: '0 0 8px 0' }}>Análisis de Riesgos (DC-85)</h2>
           <p style={{ color: '#64748b', fontSize: '14px', margin: 0 }}>Gestiona y consulta los documentos de seguridad vinculados a las zonas.</p>
         </div>
 
@@ -208,7 +208,7 @@ export default function RiskAnalysisDashboard() {
               whiteSpace: 'nowrap'
             }}
           >
-            <Plus size={18} /> Nuevo DC-83
+            <Plus size={18} /> Nuevo DC-85
           </button>
         </div>
 

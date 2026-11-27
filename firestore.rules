@@ -49,7 +49,7 @@ service cloud.firestore {
       }
     }
 
-    // ─── Análisis de riesgos (DC-83) ───────────────────────────
+    // ─── Análisis de riesgos (DC-85) ───────────────────────────
     match /analisis_riesgos/{analisisId} {
       allow read: if autenticado();
       allow create: if autenticado()
