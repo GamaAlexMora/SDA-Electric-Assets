@@ -37,6 +37,8 @@ export default function MapView() {
         return ruta ? ruta.split(",") : [];
     }, [searchParams]);
     const zonaActualId = zonaStack.at(-1) ?? null;
+    // ?resaltar=<dispositivoId>: llegada desde una tarea, hace pulsar ese pin.
+    const resaltadoId = searchParams.get("resaltar");
     const enRaiz = zonaActualId === null;
 
     const [zonaActual, setZonaActual] = useState(null); // doc de la zona actual, null en la raíz
@@ -193,7 +195,8 @@ export default function MapView() {
                     </span>
                 )}
 
-                {esHoja  && (
+                {/* Crear dispositivos es exclusivo de administradores (firestore.rules) */}
+                {esHoja && esAdmin && (
                     <div
                         style={{
                             display: "flex",
@@ -264,8 +267,9 @@ export default function MapView() {
                         <ZonaBackground zona={zonaActual} />
                         <DeviceMarkerOverlay
                             dispositivos={dispositivos}
+                            resaltadoId={resaltadoId}
                             onSelect={(id) => navigate(`/dispositivo/${id}`)}
-                            modoColocar={colocando}
+                            modoColocar={esAdmin && colocando}
                             onColocar={handleColocar}
                         />
                     </ZonaStage>

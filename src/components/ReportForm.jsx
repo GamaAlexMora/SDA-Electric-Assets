@@ -3,7 +3,7 @@ import { ESTADOS } from "../config/estados";
 import { deviceSchemas } from "../config/deviceSchemas";
 import { theme } from "../config/theme";
 import { getTodosLosAnalisisRiesgos } from "../services/firestore/riskAnalysisService";
-import { FileText, Eye, Download, AlertCircle, Loader2 } from "lucide-react";
+import { FileText, Eye, Download, Loader2 } from "lucide-react";
 
 const estiloInput = {
   padding: "8px 10px",
@@ -111,10 +111,10 @@ export default function ReportForm({
         </select>
       </label>
 
-      {/* Selector de Análisis de Riesgos (DC-83) */}
+      {/* Selector de Análisis de Riesgos (DC-85) */}
       <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 14 }}>
         <label style={{ color: theme.textPrimary, fontWeight: 600 }}>
-          Vincular Análisis de Riesgos (DC-83)
+          Vincular Análisis de Riesgos (DC-85)
         </label>
         {cargandoAnalisis ? (
           <div style={{ fontSize: 13, color: theme.textSecondary, display: "flex", alignItems: "center", gap: 6 }}>
@@ -203,7 +203,7 @@ export default function ReportForm({
                 href={selectedAnalisis.fileUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                download={selectedAnalisis.fileName || "DC-83_Analisis.pdf"}
+                download={selectedAnalisis.fileName || "DC-85_Analisis.pdf"}
                 style={{
                   display: "flex",
                   alignItems: "center",

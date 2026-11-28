@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../firebase';
+import { useAuth } from '../context/AuthContext';
 import { updateRiskAnalysis } from '../services/firestore/riskAnalysisService';
 import { 
   X, 
@@ -24,13 +25,15 @@ export default function RiskAnalysisDetailModal({
   onUpdated,
   onOpenPdf 
 }) {
+  const { user, esAdmin } = useAuth();
+  // Mismo criterio que firestore.rules: admin o quien subió el documento.
+  const puedeEditar = esAdmin || (docItem?.subidoPor && docItem.subidoPor === user?.uid);
   const [mode, setMode] = useState('view'); // 'view' | 'edit'
   const [titulo, setTitulo] = useState(docItem?.titulo || docItem?.fileName || '');
   const [selectedDeviceIds, setSelectedDeviceIds] = useState(docItem?.deviceIds || []);
   
   // Catálogos completos
   const [allDevices, setAllDevices] = useState([]);
-  const [zonasMap, setZonasMap] = useState({});
   const [loadingCatalog, setLoadingCatalog] = useState(true);
   
   // Estados de acción
@@ -63,7 +66,6 @@ export default function RiskAnalysisDetailModal({
         }));
 
         if (isMounted) {
-          setZonasMap(zMap);
           setAllDevices(devs);
           setLoadingCatalog(false);
         }
@@ -83,16 +85,9 @@ export default function RiskAnalysisDetailModal({
     };
   }, []);
 
-  // Actualizar estados si cambia el documento prop
-  useEffect(() => {
-    if (docItem) {
-      setTitulo(docItem.titulo || docItem.fileName || '');
-      setSelectedDeviceIds(docItem.deviceIds || []);
-      setMode('view');
-      setFeedbackError(null);
-      setFeedbackSuccess(null);
-    }
-  }, [docItem]);
+  // El padre monta este modal con key={document.id}: abrir otro documento
+  // remonta el componente y reinicia su estado local, sin un efecto que
+  // además borraba el mensaje de éxito justo después de guardar.
 
   // Formato de fecha de creación
   const formattedDate = docItem?.uploadedAt?.toDate
@@ -245,7 +240,7 @@ export default function RiskAnalysisDetailModal({
                 letterSpacing: '0.8px',
                 color: '#0F766E' 
               }}>
-                Análisis de Riesgo (DC-83)
+                Análisis de Riesgo (DC-85)
               </span>
               <h3 style={{ 
                 margin: '2px 0 0 0', 
@@ -260,7 +255,7 @@ export default function RiskAnalysisDetailModal({
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             {mode === 'view' ? (
-              <button
+              puedeEditar && <button
                 onClick={() => setMode('edit')}
                 style={{
                   display: 'flex',

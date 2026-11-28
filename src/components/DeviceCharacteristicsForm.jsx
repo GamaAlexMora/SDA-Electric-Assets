@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { deviceSchemas } from "../config/deviceSchemas";
 import { theme } from "../config/theme";
+import { ESTADOS } from "../config/estados";
 
 const estiloInput = {
   padding: "8px 10px",
@@ -101,9 +102,13 @@ function CampoLista({ campo, filas, onChange }) {
   );
 }
 
-export default function DeviceCharacteristicsForm({ tipo, valores, onGuardar, onCancelar }) {
+// `estadoActual` (opcional): si se pasa, el formulario también permite
+// corregir la condición del dispositivo (p. ej. después del reporte
+// automático de una tarea completada, que lo deja en "Óptimo").
+export default function DeviceCharacteristicsForm({ tipo, valores, estadoActual, onGuardar, onCancelar }) {
   const campos = deviceSchemas[tipo] ?? [];
   const [form, setForm] = useState(valores ?? {});
+  const [estado, setEstado] = useState(estadoActual ?? "");
   const [guardando, setGuardando] = useState(false);
   const [guardado, setGuardado] = useState(false);
   const [errorGuardado, setErrorGuardado] = useState(null);
@@ -117,7 +122,7 @@ export default function DeviceCharacteristicsForm({ tipo, valores, onGuardar, on
     setGuardando(true);
     setErrorGuardado(null);
     try {
-      await onGuardar(form);
+      await onGuardar(form, estado || null);
       setGuardado(true);
     } catch (err) {
       setErrorGuardado(err.message ?? "No se pudo guardar.");
@@ -128,6 +133,26 @@ export default function DeviceCharacteristicsForm({ tipo, valores, onGuardar, on
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 420 }}>
+      {estadoActual !== undefined && (
+        <label style={estiloLabel}>
+          Estado del dispositivo
+          <select
+            style={estiloInput}
+            value={estado}
+            onChange={(e) => {
+              setEstado(e.target.value);
+              setGuardado(false);
+            }}
+          >
+            {!estado && <option value="" disabled>Seleccionar...</option>}
+            {Object.entries(ESTADOS).map(([key, { label }]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {campos.map((campo) => (
         <label key={campo.key} style={estiloLabel}>
           {campo.label}

@@ -1,0 +1,21 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "tareas",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "estado", "order": "ASCENDING" },
+        { "fieldPath": "completadaEn", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "zonas",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "zonaPadreId", "order": "ASCENDING" },
+        { "fieldPath": "orden", "order": "ASCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

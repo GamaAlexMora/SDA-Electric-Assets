@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * set-admin.js — Asigna el Custom Claim { rol: "administrador" } a un usuario.
+ * set-admin.cjs — Asigna el Custom Claim { rol: "administrador" } a un usuario.
  *
  * USO:
- *   node scripts/set-admin.js <email-del-usuario>
+ *   node scripts/set-admin.cjs <email-del-usuario>
  *
  * REQUISITOS:
  *   1. Tener instalado firebase-admin:
@@ -18,7 +18,7 @@
  *      (este archivo está en .gitignore para no exponerlo).
  *
  * EJEMPLO:
- *   node scripts/set-admin.js alexgmty2020@gmail.com
+ *   node scripts/set-admin.cjs alexgmty2020@gmail.com
  */
 
 const admin = require("firebase-admin");
@@ -32,7 +32,7 @@ try {
   admin.initializeApp({
     credential: admin.credential.cert(serviceAccount),
   });
-} catch (err) {
+} catch {
   console.error(
     "\n❌ No se encontró scripts/serviceAccountKey.json.\n" +
       "   Descárgalo desde la consola de Firebase:\n" +
@@ -75,7 +75,7 @@ async function setAdmin(email) {
 // ── Ejecución ───────────────────────────────────────────────────
 const email = process.argv[2];
 if (!email) {
-  console.error("\n⚠  Uso: node scripts/set-admin.js <email-del-usuario>\n");
+  console.error("\n⚠  Uso: node scripts/set-admin.cjs <email-del-usuario>\n");
   process.exit(1);
 }
 

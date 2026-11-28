@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { theme } from "../config/theme";
+import ToastHost from "./ToastHost";
 
 export default function AppLayout() {
   const { logout, esAdmin } = useAuth();
@@ -53,9 +54,9 @@ export default function AppLayout() {
             <h1 style={{ fontSize: "clamp(15px, 3.5vw, 20px)", fontWeight: 700, margin: 0, lineHeight: 1.2 }}>
               SDA - Mantenimiento Eléctrico
             </h1>
-            {(
-              <span style={{ fontSize: 11, color: theme.accentSoft, letterSpacing: 0.4 }}>ADMINISTRADOR</span>
-            )}
+            <span style={{ fontSize: 11, color: theme.accentSoft, letterSpacing: 0.4 }}>
+              {esAdmin ? "ADMINISTRADOR" : "TÉCNICO"}
+            </span>
           </div>
         </div>
         <nav style={{ display: "flex", gap: 20, alignItems: "center", flexWrap: "wrap" }}>
@@ -66,8 +67,16 @@ export default function AppLayout() {
             Lista
           </NavLink>
           <NavLink to="/riesgos" style={estiloTab}>
-            DC-83
+            DC-85
           </NavLink>
+          <NavLink to="/tareas" style={estiloTab}>
+            Tareas
+          </NavLink>
+          {esAdmin && (
+            <NavLink to="/personal" style={estiloTab}>
+              Personal
+            </NavLink>
+          )}
           <button
             onClick={logout}
             style={{
@@ -87,6 +96,7 @@ export default function AppLayout() {
       <div style={{ flex: 1, position: "relative", overflow: "hidden" }}>
         <Outlet />
       </div>
+      <ToastHost />
     </div>
   );
 }

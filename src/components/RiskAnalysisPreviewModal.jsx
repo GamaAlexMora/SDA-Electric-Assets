@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { X, Download, Loader2 } from 'lucide-react';
 
 export default function RiskAnalysisPreviewModal({ document, onClose }) {
@@ -25,7 +25,7 @@ export default function RiskAnalysisPreviewModal({ document, onClose }) {
       
       const link = window.document.createElement('a');
       link.href = blobUrl;
-      link.download = document.fileName || 'DC-83_Analisis.pdf';
+      link.download = document.fileName || 'DC-85_Analisis.pdf';
       window.document.body.appendChild(link);
       link.click();
       window.document.body.removeChild(link);

@@ -1,6 +1,6 @@
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { collection, addDoc, doc, updateDoc, getDocs, query, orderBy, serverTimestamp } from 'firebase/firestore';
-import { storage, db } from "../../firebase";
+import { storage, db, auth } from "../../firebase";
 
 export const uploadRiskAnalysisPDF = async (file, titulo, selectedDeviceIds) => {
   if (!file || file.type !== 'application/pdf') throw new Error("Archivo inválido.");
@@ -23,6 +23,8 @@ export const uploadRiskAnalysisPDF = async (file, titulo, selectedDeviceIds) => 
     deviceIds: selectedDeviceIds,
     fileName: file.name,
     fileUrl: downloadURL,
+    // Quién lo subió: las reglas solo dejan editarlo a esa persona o a un admin.
+    subidoPor: auth.currentUser?.uid ?? null,
     uploadedAt: serverTimestamp(),
     actualizadoEn: serverTimestamp(),
   });

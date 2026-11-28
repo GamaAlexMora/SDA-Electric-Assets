@@ -27,6 +27,8 @@ dist-ssr
 
 # Firebase local configuration
 .firebase/
+# Datos persistidos del Emulator Suite (solo desarrollo local)
+.emulador-datos/
 
 # Firebase Admin SDK service account key (NEVER commit)
 scripts/serviceAccountKey.json

@@ -1,68 +1,107 @@
 # SDA - Sistema de Mantenimiento Eléctrico
 
-App web para el equipo de mantenimiento eléctrico del complejo SDA (Salón de Asambleas): catalogar focos, lámparas, enchufes, apagadores, fotoceldas y tableros por zona, con historial de reportes de mantenimiento por dispositivo.
+App web para el equipo de mantenimiento eléctrico del complejo SDA (Salón de Asambleas): catalogar focos, lámparas, enchufes, apagadores, fotoceldas y tableros por zona, con historial de reportes de mantenimiento por dispositivo, análisis de riesgos (DC-85) y un panel de tareas para organizar el trabajo del equipo.
 
-Dos modos de navegación:
-- **Mapa** — plano del complejo, se hace clic en una sala para ver sus dispositivos.
-- **Lista** — todos los dispositivos agrupados por zona.
+## Módulos
+
+- **Mapa**: plano del complejo; se hace clic en una sala para ver y ubicar sus dispositivos.
+- **Lista**: todos los dispositivos agrupados por zona.
+- **Ficha del dispositivo**: características, estado, historial de reportes y tareas vinculadas.
+- **Análisis de Riesgos (DC-85)**: PDFs firmados vinculados a uno o varios dispositivos.
+- **Tareas y Mantenimiento**:
+  - **Tablero** Kanban (Pendiente / En progreso / Completada) filtrado por semana o mes.
+  - **Agenda** semanal o mensual, con navegación Anterior / Hoy / Siguiente.
+  - **Rutinas**: plantillas de mantenimiento recurrente que generan tareas solas para el periodo visible.
+  - **Historial** de tareas completadas.
+  - Detalle de cada tarea con fotos de evidencia, bitácora de eventos y vínculo con activos y DC-85.
+  - **Orden de Trabajo en PDF** con anexo fotográfico.
+  - Al **completar** una tarea se genera automáticamente un **reporte de mantenimiento** por cada activo vinculado (estado resultante *Óptimo*). El estado se corrige desde la ficha (**Características → Editar**) y el reporte se puede editar para actualizar las fechas de las características.
+- **Personal** (solo administradores): miembros, equipos y roles; asignación de tareas a una persona, un equipo o "por asignar".
+
+## Roles
+
+| Rol | Puede |
+| --- | --- |
+| `administrador` | Todo: crear/editar/borrar dispositivos, zonas, DC-85, personal, tareas y rutinas. |
+| `tecnico` | Ver todo; trabajar las tareas asignadas a su persona o a su equipo (cambiar estado, subir fotos, completar), crear reportes y editar los suyos, cambiar el estado de un activo. |
+
+El rol se lee del Custom Claim `rol` o, si no existe, del campo `rol` en `usuarios/{uid}`. Una cuenta con `usuarios/{uid}.activo == false` pierde el acceso. Ver `scripts/set-rol.mjs`, `scripts/set-admin.cjs` y `scripts/remove-admin.cjs`.
 
 ## Stack
 
 - React 19 + Vite 8
 - `vite-plugin-svgr` (los SVG del plano se importan como componentes React)
-- `react-router-dom`
-- Firebase: Authentication (correo/contraseña), Firestore, Storage (opcional)
+- `react-router-dom`, `lucide-react`
+- `@react-pdf/renderer` (Orden de Trabajo)
+- Firebase 12: Authentication (correo/contraseña), Firestore, Storage
+- Estilos en línea con tokens (`src/config/estilosUI.js`, `src/config/theme.js`) + `src/styles/interacciones.css` para hover/transiciones
 
-## Configuración local
+## Desarrollo local con emuladores (recomendado)
+
+No toca Firebase producción: usa el proyecto ficticio `demo-sda-electric-assets`.
+
+Requisitos: Node 20+ y Java 21+ (lo pide el emulador de Firestore).
+
+```
+npm install
+npm run emuladores        # terminal 1: Auth, Firestore y Storage (UI en http://localhost:4000)
+npm run seed:emu          # terminal 2: cuentas, zonas, dispositivos, tareas y DC-85 de prueba
+npm run dev:emu           # terminal 2: app en http://localhost:5173
+```
+
+Cuentas de prueba (contraseña `prueba123`): `admin@sda.test` (administrador), `tecnico@sda.test` y `tecnico2@sda.test` (técnicos).
+
+`npm run emuladores:persistente` guarda los datos en `.emulador-datos/` al cerrar.
+
+## Desarrollo contra Firebase real
 
 1. `npm install`
-2. Copia `.env.local.example` a `.env.local` y llena las llaves de Firebase (Configuración del proyecto → tus apps → app web → `firebaseConfig`):
-   ```
-   VITE_FIREBASE_API_KEY=
-   VITE_FIREBASE_AUTH_DOMAIN=
-   VITE_FIREBASE_PROJECT_ID=
-   VITE_FIREBASE_STORAGE_BUCKET=
-   VITE_FIREBASE_MESSAGING_SENDER_ID=
-   VITE_FIREBASE_APP_ID=
-   ```
-3. En la consola de Firebase del proyecto:
-   - **Firestore Database** → crear base de datos (modo producción) → pegar el contenido de `firestore.rules` en la pestaña Reglas → Publicar.
-   - **Authentication** → Sign-in method → habilitar "Correo electrónico/contraseña".
-   - **Authentication** → Users → Add user, uno por cada técnico (no hay registro público en la app).
-4. `npm run dev`
+2. Copia `.env.local.example` a `.env.local` y llena las llaves de Firebase (Configuración del proyecto → tus apps → app web → `firebaseConfig`).
+3. `npm run dev`
 
-## Poblar las zonas por primera vez
+### Poblar las zonas por primera vez
 
-Las 52 salas del plano general (`src/assets/SDA.svg`) no existen en Firestore hasta que se siembran una vez:
+Las 52 salas del plano general (`src/assets/SDA.svg`) y sus subzonas no existen en Firestore hasta que se siembran una vez (requiere una cuenta administradora):
 
 ```
-node scripts/seed-zonas.mjs <correo-tecnico> <contraseña>
+node scripts/seed-zonas.mjs <correo-admin> <contraseña>
 ```
 
-Es seguro volver a correrlo — usa `merge`, no duplica documentos. La primera vez que se hace una consulta con filtro + orden nueva, Firestore puede pedir crear un índice compuesto (el error en consola trae un enlace directo para crearlo con un clic).
+Es seguro volver a correrlo: usa `merge`, no duplica documentos.
 
 ## Estructura de datos (Firestore)
 
-- **`zonas`** — árbol de zonas de profundidad arbitraria (`zonaPadreId` apunta a la zona padre, `null` = aparece en el mapa general). `esHoja: true` = tiene dispositivos directamente. `tieneSvgPersonalizado: true` = usa un SVG dibujado a mano (hoy: el mapa general y `Auditorio`) en vez del fondo genérico. Para agregar más niveles a una zona que hoy es hoja: cambiar su `esHoja` a `false` y crear zonas hijas con `zonaPadreId` apuntando a ella — no requiere cambios de código.
-- **`dispositivos`** — un documento por dispositivo, con `tipo`, `zonaId`, posición `{x, y}` (0–1, relativa al fondo de su zona), `estadoActual`, y `caracteristicas` (forma según el tipo, definida en `src/config/deviceSchemas.js`).
-- **`dispositivos/{id}/reportes`** — historial de mantenimiento de cada dispositivo, ordenado por fecha.
+- **`zonas`**: árbol de zonas (`zonaPadreId`, `null` = mapa general). `esHoja: true` = tiene dispositivos. `tieneSvgPersonalizado` / `svgAsset` = SVG dibujado a mano registrado en `src/config/svgRegistry.js`.
+- **`dispositivos`**: `tipo`, `zonaId`, posición `{x, y}` (0–1), `estadoActual`, `caracteristicas` (según `src/config/deviceSchemas.js`).
+- **`dispositivos/{id}/reportes`**: historial de mantenimiento. Los generados al completar una tarea llevan `origen: { tipo: "tarea", tareaId, ... }`.
+- **`analisis_riesgos`**: DC-85 (PDF en Storage `analisis_riesgos/`) con los `deviceIds` que cubre.
+- **`usuarios/{uid}`**: rol y estado de la cuenta.
+- **`miembros`**, **`equipos`**: catálogo de Personal.
+- **`tareas`** + **`tareas/{id}/eventos`**: tareas, su bitácora y fotos (Storage `tareas/{id}/`).
+- **`plantillas_mantenimiento`**: rutinas recurrentes.
 
-Para agregar un nuevo SVG de zona dibujado a mano: colócalo en `src/assets/`, impórtalo y regístralo en `src/config/svgRegistry.js`, y marca la zona correspondiente con `tieneSvgPersonalizado: true` / `svgAsset: "<nombre>"` en Firestore.
+## Reglas e índices
+
+- `firestore.rules`, `storage.rules` y `firestore.indexes.json` se versionan en el repo.
+- `npm run test:reglas` prueba las reglas contra los emuladores (con `npm run emuladores` corriendo).
+- `storage.rules` consulta Firestore para saber si alguien es admin; la primera vez que se publican, Firebase pide permiso para que Storage lea Firestore (aceptarlo).
 
 ## Scripts
 
-- `npm run dev` — servidor de desarrollo
-- `npm run build` — build de producción
-- `npm run lint` — ESLint
-- `npm run preview` — sirve el build de producción localmente
+- `npm run dev` / `npm run dev:emu`: servidor de desarrollo (Firebase real / emuladores)
+- `npm run emuladores` / `npm run emuladores:persistente`: Firebase Emulator Suite
+- `npm run seed:emu`: datos de prueba en los emuladores
+- `npm run test:reglas`: pruebas de reglas de seguridad
+- `npm run build`: build de producción
+- `npm run lint`: ESLint
+- `npm run preview`: sirve el build localmente
 
-## Despliegue
+## Despliegue (Firebase Hosting)
 
-No configurado todavía. La forma más simple con este stack es Firebase Hosting:
+`firebase.json` ya define Hosting (`dist`, SPA), Firestore (reglas + índices) y Storage.
+
 ```
-npm install -g firebase-tools
-firebase login
-firebase init hosting   # directorio público: dist, SPA: sí
+npx firebase login
 npm run build
-firebase deploy --only hosting
+npx firebase deploy --only firestore:rules,firestore:indexes,storage,hosting --project sda-electric-assets
 ```

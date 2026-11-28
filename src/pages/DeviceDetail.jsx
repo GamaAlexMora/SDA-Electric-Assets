@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { getDispositivo, updateDispositivo, deleteDispositivo } from "../services/firestore/dispositivos";
-import { getReportes, createReporte } from "../services/firestore/reportes";
+import { getReportes, createReporte, editarReporte } from "../services/firestore/reportes";
 import { TIPO_LABELS } from "../config/deviceSchemas";
 import { ESTADOS } from "../config/estados";
 import { theme } from "../config/theme";
@@ -11,11 +11,14 @@ import DeviceCharacteristicsForm from "../components/DeviceCharacteristicsForm";
 import ReportHistory from "../components/ReportHistory";
 import ReportForm from "../components/ReportForm";
 import RiskAnalysisPreviewModal from "../components/RiskAnalysisPreviewModal";
+import TareasDeDispositivo from "../components/tareas/TareasDeDispositivo";
+import { getTodasLasZonas } from "../services/firestore/zonas";
+import { urlMapaDispositivo, urlListaDispositivo } from "../utils/ubicacion";
 
 export default function DeviceDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user, esAdmin } = useAuth();
+  const { user, esAdmin, usuarioActual } = useAuth();
 
   const [dispositivo, setDispositivo] = useState(null);
   const [reportes, setReportes] = useState([]);
@@ -54,8 +57,10 @@ export default function DeviceDetail() {
 
   const recargar = () => setVersion((v) => v + 1);
 
-  const guardarCaracteristicas = async (caracteristicas) => {
-    await updateDispositivo(id, { caracteristicas });
+  const guardarCaracteristicas = async (caracteristicas, estadoActual) => {
+    const cambios = { caracteristicas };
+    if (estadoActual && estadoActual !== dispositivo.estadoActual) cambios.estadoActual = estadoActual;
+    await updateDispositivo(id, cambios);
     setEditandoCaracteristicas(false);
     recargar();
   };
@@ -72,6 +77,21 @@ export default function DeviceDetail() {
     });
     setMostrandoFormReporte(false);
     recargar();
+  };
+
+  const editarUnReporte = async (reporte, { descripcion, camposAActualizar }) => {
+    await editarReporte(
+      id,
+      reporte,
+      { descripcion, camposAActualizar, caracteristicasActuales: dispositivo.caracteristicas ?? {} },
+      usuarioActual
+    );
+    recargar();
+  };
+
+  const verEnMapa = async () => {
+    const zonas = await getTodasLasZonas();
+    navigate(urlMapaDispositivo(dispositivo, zonas));
   };
 
   const eliminar = async () => {
@@ -136,6 +156,8 @@ export default function DeviceDetail() {
           ← Volver
         </button>
 
+        {/* Eliminar dispositivos es exclusivo de administradores (firestore.rules) */}
+        {esAdmin && (
           <button
             onClick={eliminar}
             disabled={borrando}
@@ -151,7 +173,7 @@ export default function DeviceDetail() {
           >
             {borrando ? "Eliminando..." : "Eliminar dispositivo"}
           </button>
-        
+        )}
       </div>
 
       <h1 style={{ fontSize: 24, margin: "0 0 6px", color: theme.textPrimary }}>{dispositivo.nombre}</h1>
@@ -159,6 +181,14 @@ export default function DeviceDetail() {
         {TIPO_LABELS[dispositivo.tipo] ?? dispositivo.tipo} ·{" "}
         <span style={{ color: estado?.color, fontWeight: 700 }}>{estado?.label}</span>
       </p>
+      <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+        <button onClick={verEnMapa} style={{ ...botonSecundario, padding: "5px 12px", fontSize: 13 }}>
+          📍 Ver en mapa
+        </button>
+        <button onClick={() => navigate(urlListaDispositivo(dispositivo.id))} style={{ ...botonSecundario, padding: "5px 12px", fontSize: 13 }}>
+          Ver en lista
+        </button>
+      </div>
 
       {esTablero && cantidadEspacios != null && (
         <p style={{ marginTop: 8, fontSize: 14, color: theme.textSecondary }}>
@@ -174,6 +204,7 @@ export default function DeviceDetail() {
           key={dispositivo.id}
           tipo={dispositivo.tipo}
           valores={dispositivo.caracteristicas}
+          estadoActual={dispositivo.estadoActual ?? null}
           onGuardar={guardarCaracteristicas}
           onCancelar={() => setEditandoCaracteristicas(false)}
         />
@@ -184,6 +215,9 @@ export default function DeviceDetail() {
           onEditar={() => setEditandoCaracteristicas(true)}
         />
       )}
+
+      <h2 style={h2Style}>Tareas de este activo</h2>
+      <TareasDeDispositivo dispositivoId={dispositivo.id} />
 
       <h2 style={h2Style}>Reportes de mantenimiento</h2>
       {mostrandoFormReporte ? (
@@ -207,7 +241,11 @@ export default function DeviceDetail() {
         </p>
         <ReportHistory
           reportes={reportes}
+          tipo={dispositivo.tipo}
           onOpenPreviewPdf={(doc) => setSelectedPdfDoc(doc)}
+          // Mismo criterio que firestore.rules: quien hizo el reporte o un admin.
+          puedeEditar={(r) => esAdmin || r.tecnicoUid === user?.uid}
+          onEditar={editarUnReporte}
         />
       </div>
 

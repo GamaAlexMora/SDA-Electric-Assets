@@ -1,19 +1,25 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { getTodasLasZonas } from "../services/firestore/zonas";
 import { getTodosLosDispositivos } from "../services/firestore/dispositivos";
 import { TIPO_LABELS } from "../config/deviceSchemas";
 import { ESTADOS } from "../config/estados";
 import { theme } from "../config/theme";
 
-function DispositivoCard({ dispositivo }) {
+function DispositivoCard({ dispositivo, resaltado = false }) {
   const [isHovered, setIsHovered] = useState(false);
+  const ref = useRef(null);
+  // Llegada desde una tarea (?resaltar=id): centrar y hacer pulsar la tarjeta.
+  useEffect(() => {
+    if (resaltado) ref.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [resaltado]);
   const estado = ESTADOS[dispositivo.estadoActual];
 
   return (
-    <li>
+    <li ref={ref}>
       <Link
         to={`/dispositivo/${dispositivo.id}`}
+        className={resaltado ? "sda-resaltado" : undefined}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         style={{
@@ -22,7 +28,7 @@ function DispositivoCard({ dispositivo }) {
           alignItems: "center",
           padding: "12px 16px",
           backgroundColor: isHovered ? "#F0FDFA" : theme.surface,
-          border: `1px solid ${isHovered ? "#0F766E" : theme.border}`,
+          border: `${resaltado ? 2 : 1}px solid ${isHovered || resaltado ? "#0F766E" : theme.border}`,
           borderRadius: "8px",
           textDecoration: "none",
           color: "inherit",
@@ -67,6 +73,8 @@ function DispositivoCard({ dispositivo }) {
 }
 
 export default function ListView() {
+  const [searchParams] = useSearchParams();
+  const resaltadoId = searchParams.get("resaltar");
   const [zonas, setZonas] = useState([]);
   const [dispositivos, setDispositivos] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -146,7 +154,7 @@ export default function ListView() {
           </h2>
           <ul style={{ listStyle: "none", padding: 0, display: "flex", flexDirection: "column", gap: 8, margin: 0 }}>
             {porZona.get(zonaId).map((dispositivo) => (
-              <DispositivoCard key={dispositivo.id} dispositivo={dispositivo} />
+              <DispositivoCard key={dispositivo.id} dispositivo={dispositivo} resaltado={dispositivo.id === resaltadoId} />
             ))}
           </ul>
         </div>
